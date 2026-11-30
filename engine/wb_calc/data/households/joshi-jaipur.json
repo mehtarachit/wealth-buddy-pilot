@@ -1,0 +1,265 @@
+{
+ "schema_version": "1.0",
+ "id": "joshi-jaipur",
+ "tenant_id": "tenant-joshi-jaipur",
+ "label": "Joshi household (sibling support)",
+ "city": "Jaipur",
+ "shape": "Parents supported by siblings across three households",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Parents live with this household. Their care is shared: this household 40%, a sibling in Dubai 35% and a sibling in Delhi 25%.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Neha Joshi (demo)",
+   "age": 45,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Sanjay Joshi (demo)",
+   "age": 47,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Mohan Joshi (demo)",
+   "age": 76,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true,
+   "chronic_illness": true
+  },
+  {
+   "id": "m4",
+   "name": "Usha Joshi (demo)",
+   "age": 73,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "x1",
+   "name": "Rahul Joshi (demo, Dubai)",
+   "age": 42,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true,
+   "external": true,
+   "household_ref": "joshi-dubai"
+  },
+  {
+   "id": "x2",
+   "name": "Pooja Joshi (demo, Delhi)",
+   "age": 40,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true,
+   "external": true,
+   "household_ref": "joshi-delhi"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "parent"
+  },
+  {
+   "from": "m4",
+   "to": "m1",
+   "kind": "parent"
+  },
+  {
+   "from": "x1",
+   "to": "m1",
+   "kind": "sibling"
+  },
+  {
+   "from": "x2",
+   "to": "m1",
+   "kind": "sibling"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "90000",
+   "sector": "pharma",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "70000",
+   "sector": "government",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "250000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank L"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "FD",
+   "value": "500000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank L"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m2",
+   "kind": "equity_fund",
+   "label": "Equity funds",
+   "value": "600000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "1100000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Couple floater",
+   "insured": [
+    "m1",
+    "m2"
+   ],
+   "sum_insured": "500000"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Parents' senior policy",
+   "insured": [
+    "m3",
+    "m4"
+   ],
+   "sum_insured": "500000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Household essentials",
+   "monthly": "40000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Rent",
+   "monthly": "20000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_care",
+   "label": "Parents' care and attendant",
+   "monthly": "30000",
+   "beneficiary_id": "m3",
+   "funders": [
+    {
+     "payer_id": "m1",
+     "share": "0.40"
+    },
+    {
+     "payer_id": "x1",
+     "share": "0.35"
+    },
+    {
+     "payer_id": "x2",
+     "share": "0.25"
+    }
+   ]
+  },
+  {
+   "id": "o4",
+   "category": "healthcare_premium",
+   "label": "Parents' premium",
+   "monthly": "6000",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2",
+   "funders": [
+    {
+     "payer_id": "m1",
+     "share": "0.40"
+    },
+    {
+     "payer_id": "x1",
+     "share": "0.35"
+    },
+    {
+     "payer_id": "x2",
+     "share": "0.25"
+    }
+   ]
+  },
+  {
+   "id": "o5",
+   "category": "healthcare_premium",
+   "label": "Couple floater premium",
+   "monthly": "1500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p1"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m3",
+   "kind": "care",
+   "share": "0.40",
+   "until_rule": null
+  },
+  {
+   "provider_id": "x1",
+   "dependant_id": "m3",
+   "kind": "care",
+   "share": "0.35",
+   "until_rule": null
+  },
+  {
+   "provider_id": "x2",
+   "dependant_id": "m3",
+   "kind": "care",
+   "share": "0.25",
+   "until_rule": null
+  }
+ ],
+ "discretionary_monthly": "12000",
+ "goals": []
+}

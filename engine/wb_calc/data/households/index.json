@@ -1,0 +1,74 @@
+[
+ {
+  "id": "re02-rao-bengaluru",
+  "label": "Rao family (RE-02 golden example)",
+  "city": "Bengaluru",
+  "shape": "Blueprint RE-02: couple, one child, one dependent parent"
+ },
+ {
+  "id": "kulkarni-pune",
+  "label": "Kulkarni family",
+  "city": "Pune",
+  "shape": "Single-earner salaried"
+ },
+ {
+  "id": "reddy-hyderabad",
+  "label": "Reddy couple",
+  "city": "Hyderabad",
+  "shape": "Dual earners in the same sector (IT)"
+ },
+ {
+  "id": "mishra-lucknow",
+  "label": "Mishra joint family",
+  "city": "Lucknow",
+  "shape": "Joint family with dependent parents"
+ },
+ {
+  "id": "sen-kolkata",
+  "label": "Sen household",
+  "city": "Kolkata",
+  "shape": "Single parent"
+ },
+ {
+  "id": "malhotra-gurugram",
+  "label": "Malhotra household",
+  "city": "Gurugram",
+  "shape": "Founder with a personal guarantee"
+ },
+ {
+  "id": "iyer-chennai",
+  "label": "Iyer couple (retired)",
+  "city": "Chennai",
+  "shape": "Retired couple drawing on investments"
+ },
+ {
+  "id": "shaikh-mumbai",
+  "label": "Shaikh household",
+  "city": "Mumbai",
+  "shape": "Gig and self-employed"
+ },
+ {
+  "id": "joshi-jaipur",
+  "label": "Joshi household (sibling support)",
+  "city": "Jaipur",
+  "shape": "Parents supported by siblings across three households"
+ },
+ {
+  "id": "menon-kochi",
+  "label": "Menon family",
+  "city": "Kochi",
+  "shape": "A member with chronic illness"
+ },
+ {
+  "id": "patel-ahmedabad",
+  "label": "Patel family",
+  "city": "Ahmedabad",
+  "shape": "A member with lifelong disability"
+ },
+ {
+  "id": "verma-indore",
+  "label": "Verma family",
+  "city": "Indore",
+  "shape": "Home loan plus education loan"
+ }
+]

@@ -1,0 +1,209 @@
+{
+ "schema_version": "1.0",
+ "id": "menon-kochi",
+ "tenant_id": "tenant-menon-kochi",
+ "label": "Menon family",
+ "city": "Kochi",
+ "shape": "A member with chronic illness",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "The younger partner manages Type 1 diabetes and needs regular specialist care.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Arun Menon (demo)",
+   "age": 42,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Divya Menon (demo)",
+   "age": 38,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true,
+   "chronic_illness": true
+  },
+  {
+   "id": "m3",
+   "name": "Nila (demo)",
+   "age": 9,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "110000",
+   "sector": "shipping",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "45000",
+   "sector": "education",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "200000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank M"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "FD",
+   "value": "600000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank M"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity funds",
+   "value": "500000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "900000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "home_loan",
+   "label": "Home loan",
+   "emi": "32000",
+   "outstanding": "3500000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    }
+   ],
+   "secures_primary_home": true,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Group health",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "300000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Family floater",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "500000"
+  },
+  {
+   "id": "p3",
+   "kind": "term_life",
+   "label": "Term life",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "12000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Essentials",
+   "monthly": "45000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Home loan EMI",
+   "monthly": "32000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_care",
+   "label": "Insulin, CGM and specialist care",
+   "monthly": "9000",
+   "beneficiary_id": "m2"
+  },
+  {
+   "id": "o4",
+   "category": "education",
+   "label": "School",
+   "monthly": "6000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o5",
+   "category": "healthcare_premium",
+   "label": "Floater premium",
+   "monthly": "2200",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  },
+  {
+   "id": "o6",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "1400",
+   "beneficiary_id": null,
+   "linked_policy_id": "p3"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "15000",
+ "goals": []
+}

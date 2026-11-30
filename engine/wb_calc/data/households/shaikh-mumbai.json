@@ -1,0 +1,187 @@
+{
+ "schema_version": "1.0",
+ "id": "shaikh-mumbai",
+ "tenant_id": "tenant-shaikh-mumbai",
+ "label": "Shaikh household",
+ "city": "Mumbai",
+ "shape": "Gig and self-employed",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "A freelance video editor and a delivery partner; income is irregular and there is no group cover.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Imran Shaikh (demo)",
+   "age": 31,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Rubina Shaikh (demo)",
+   "age": 29,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Ayaan (demo)",
+   "age": 4,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "gig",
+   "monthly_net": "35000",
+   "sector": "logistics",
+   "variable_share": "1",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "gig",
+   "monthly_net": "28000",
+   "sector": "media",
+   "variable_share": "1",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "60000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank J"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m2",
+   "kind": "savings",
+   "label": "Savings (Rubina)",
+   "value": "40000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank K"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "gold_etf",
+   "label": "Gold",
+   "value": "80000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "personal_loan",
+   "label": "Two-wheeler loan",
+   "emi": "3500",
+   "outstanding": "70000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    }
+   ],
+   "secures_primary_home": false,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Family floater (basic)",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "300000"
+  },
+  {
+   "id": "p2",
+   "kind": "term_life",
+   "label": "Term life",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "5000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Essentials",
+   "monthly": "30000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Rent",
+   "monthly": "15000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o3",
+   "category": "education",
+   "label": "Pre-school",
+   "monthly": "3000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o4",
+   "category": "healthcare_premium",
+   "label": "Floater premium",
+   "monthly": "1200",
+   "beneficiary_id": null,
+   "linked_policy_id": "p1"
+  },
+  {
+   "id": "o5",
+   "category": "debt_service",
+   "label": "Two-wheeler EMI",
+   "monthly": "3500",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o6",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "700",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "4000",
+ "goals": []
+}

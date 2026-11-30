@@ -1,0 +1,4 @@
+{
+  "recommendations": ["ms-python.python", "ms-python.debugpy", "charliermarsh.ruff", "rust-lang.rust-analyzer",
+                      "tamasfe.even-better-toml", "ms-vscode-remote.remote-containers"]
+}

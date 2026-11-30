@@ -1,0 +1,242 @@
+{
+ "schema_version": "1.0",
+ "id": "kulkarni-pune",
+ "tenant_id": "tenant-kulkarni-pune",
+ "label": "Kulkarni family",
+ "city": "Pune",
+ "shape": "Single-earner salaried",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "One salary, a homemaker spouse and two school-age children, renting.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Rohan Kulkarni (demo)",
+   "age": 41,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Meera Kulkarni (demo)",
+   "age": 39,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Aarav (demo)",
+   "age": 12,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  },
+  {
+   "id": "m4",
+   "name": "Diya (demo)",
+   "age": 8,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  },
+  {
+   "from": "m4",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "95000",
+   "sector": "manufacturing",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings account",
+   "value": "150000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank A"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "FD",
+   "value": "250000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank A"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity SIP corpus",
+   "value": "400000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "900000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m2",
+   "kind": "debt_fund",
+   "label": "Kids' education fund",
+   "value": "300000",
+   "provenance": "demo_synthetic",
+   "earmark": "education"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "vehicle_loan",
+   "label": "Car loan",
+   "emi": "9000",
+   "outstanding": "250000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    }
+   ],
+   "secures_primary_home": false,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Employer group health",
+   "insured": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "sum_insured": "300000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "term_life",
+   "label": "Term life",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "10000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Household essentials",
+   "monthly": "38000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Rent",
+   "monthly": "22000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o3",
+   "category": "education",
+   "label": "School fees",
+   "monthly": "6000",
+   "beneficiary_id": null,
+   "annual": [
+    {
+     "month": 6,
+     "amount": "60000"
+    }
+   ]
+  },
+  {
+   "id": "o4",
+   "category": "debt_service",
+   "label": "Car loan EMI",
+   "monthly": "9000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o5",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "1500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m2",
+   "kind": "income",
+   "share": "1",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m1",
+   "dependant_id": "m3",
+   "kind": "education",
+   "share": "1",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m1",
+   "dependant_id": "m4",
+   "kind": "education",
+   "share": "1",
+   "until_rule": null
+  }
+ ],
+ "discretionary_monthly": "8000",
+ "goals": [
+  {
+   "id": "g1",
+   "kind": "education",
+   "label": "Aarav's engineering degree",
+   "beneficiary_id": "m3",
+   "cost_today": "1500000",
+   "due_in_months": 72,
+   "inflation": "0.08",
+   "corpus_asset_id": "a5"
+  }
+ ]
+}

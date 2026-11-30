@@ -1,0 +1,175 @@
+{
+ "id": "household-default@1",
+ "status": "provisional",
+ "review": "Not yet signed off. Milestone 1 (M1-08) needs a qualified reviewer to sign off every default here.",
+ "entries": {
+  "discretionary_cut": {
+   "value": "0.8",
+   "label": "A",
+   "basis": "Blueprint 5.3 formula 1 (CR-14)",
+   "note": "Share of discretionary spending cut once a crisis starts."
+  },
+  "asset_returns": {
+   "value": "0",
+   "label": "A",
+   "basis": "Pilot simplification",
+   "note": "Assets earn nothing during the stress test (conservative). Surplus income is kept as cash."
+  },
+  "baseline_inflation": {
+   "value": "0",
+   "label": "A",
+   "basis": "Pilot simplification",
+   "note": "Costs stay flat unless a scenario adds an inflation shock."
+  },
+  "single_income_threshold": {
+   "value": "0.75",
+   "label": "A",
+   "basis": "Blueprint 5.6 (RE-02 treats a 75% earner as a single dominant income)",
+   "note": "Top earner's share of household income at or above which the EF rule treats the household as single-income."
+  },
+  "epf_unemployment_rule": {
+   "value": {
+    "after_months": 1,
+    "fraction": "0.75"
+   },
+   "label": "A",
+   "basis": "EV-082 (EPF scheme, to be re-verified at the primary source). EPFO CBT changes of Nov 2026 (EV-083) are excluded until notified.",
+   "note": "Share of an unemployed member's EPF the rule releases, and after how many months. Any EPF draw is reported as a G1 sacrifice."
+  },
+  "death_personal_cost_cut": {
+   "value": "0.15",
+   "label": "A",
+   "basis": "Blueprint 5.4 scenario 9",
+   "note": "Basic living falls by this share after a death."
+  },
+  "post_discharge_spread_months": {
+   "value": 2,
+   "label": "A",
+   "basis": "Pilot simplification",
+   "note": "Post-discharge costs are spread over this many months after the event."
+  },
+  "new_job_has_group_cover": {
+   "value": false,
+   "label": "A",
+   "basis": "Conservative default",
+   "note": "On re-employment, a new employer's group cover is not assumed."
+  },
+  "essential_funding_order": {
+   "value": [
+    "basic_living",
+    "healthcare_event",
+    "healthcare_care",
+    "healthcare_premium",
+    "housing",
+    "education",
+    "other_protected"
+   ],
+   "label": "A",
+   "basis": "Proposed for D-15",
+   "note": "When money runs short, protected essentials are funded in this order."
+  },
+  "asset_tiers": {
+   "label": "A",
+   "basis": "Blueprint 5.2 (CR-12) and Stream 3 RE-02 (FD 1%, liquid fund 0.5%)",
+   "note": "Tier and haircut (normal / crash) by instrument. Tier is access time, never safety.",
+   "value": {
+    "savings": {
+     "tier": "T0",
+     "normal": "0",
+     "crash": "0"
+    },
+    "current": {
+     "tier": "T0",
+     "normal": "0",
+     "crash": "0"
+    },
+    "fd": {
+     "tier": "T1",
+     "normal": "0.01",
+     "crash": "0.01"
+    },
+    "liquid_fund": {
+     "tier": "T1",
+     "normal": "0.005",
+     "crash": "0.015"
+    },
+    "debt_fund": {
+     "tier": "T2",
+     "normal": "0.02",
+     "crash": "0.075"
+    },
+    "arbitrage_fund": {
+     "tier": "T2",
+     "normal": "0.02",
+     "crash": "0.05"
+    },
+    "gold_etf": {
+     "tier": "T2",
+     "normal": "0.02",
+     "crash": "0.05"
+    },
+    "equity_fund": {
+     "tier": "T3",
+     "normal": "0.10",
+     "crash": "0.45"
+    },
+    "stocks": {
+     "tier": "T3",
+     "normal": "0.10",
+     "crash": "0.45"
+    },
+    "hybrid_fund": {
+     "tier": "T3",
+     "normal": "0.10",
+     "crash": "0.35"
+    },
+    "epf": {
+     "tier": "COND",
+     "normal": "0",
+     "crash": "0"
+    },
+    "ppf": {
+     "tier": "T4",
+     "normal": "0",
+     "crash": "0"
+    },
+    "nps": {
+     "tier": "T4",
+     "normal": "0",
+     "crash": "0"
+    },
+    "real_estate": {
+     "tier": "T4",
+     "normal": "0",
+     "crash": "0"
+    },
+    "ulip": {
+     "tier": "T4",
+     "normal": "0",
+     "crash": "0"
+    },
+    "other_locked": {
+     "tier": "T4",
+     "normal": "0",
+     "crash": "0"
+    }
+   }
+  },
+  "ef_multiplier": {
+   "label": "A",
+   "basis": "Blueprint 5.3 formula 5, v1.2 recalibration (D-10, C-GMP-04)",
+   "value": {
+    "base": 6,
+    "min": 6,
+    "max": 24,
+    "single_income": 4,
+    "variable_or_founder": 6,
+    "substantial_dependants": 3,
+    "sector_concentration": 3,
+    "chronic_illness": 1,
+    "substantial_dependants_count": 3
+   },
+   "note": "M = clamp(6 + adjustments, 6, 24)."
+  }
+ }
+}

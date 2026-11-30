@@ -1,0 +1,566 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/mehtarachit/wealth-buddy-pilot/household.schema.json",
+ "title": "Wealth Buddy household (schema 1.0)",
+ "description": "Financial data model + household dependency model. wb_calc/model.py is the authoritative validator (it adds cross-field rules: share sums, protected defaults, liability-obligation links, ai_inferred rejection).",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0"
+  },
+  "id": {
+   "type": "string"
+  },
+  "tenant_id": {
+   "type": "string"
+  },
+  "label": {
+   "type": "string"
+  },
+  "city": {
+   "type": "string"
+  },
+  "shape": {
+   "type": "string"
+  },
+  "as_of": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}$"
+  },
+  "currency": {
+   "const": "INR"
+  },
+  "demo": {
+   "type": "boolean"
+  },
+  "notes": {
+   "type": "string"
+  },
+  "members": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "age": {
+      "type": "integer"
+     },
+     "role": {
+      "enum": [
+       "advisor",
+       "care_recipient",
+       "co_manager",
+       "dependant_minor",
+       "emergency_nominee",
+       "member",
+       "owner",
+       "trusted_helper",
+       "viewer"
+      ]
+     },
+     "is_adult": {
+      "type": "boolean"
+     },
+     "shares_data": {
+      "type": "boolean"
+     },
+     "external": {
+      "type": "boolean"
+     },
+     "household_ref": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "chronic_illness": {
+      "type": "boolean"
+     },
+     "lifelong_dependency": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "age"
+    ]
+   }
+  },
+  "relationships": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "child",
+       "grandchild",
+       "grandparent",
+       "in_law",
+       "other",
+       "parent",
+       "partner",
+       "sibling",
+       "spouse"
+      ]
+     }
+    },
+    "required": [
+     "from",
+     "to",
+     "kind"
+    ]
+   }
+  },
+  "income_sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "member_id": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "business",
+       "gig",
+       "investment_income",
+       "other",
+       "pension",
+       "rental",
+       "salary"
+      ]
+     },
+     "monthly_net": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     },
+     "sector": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "variable_share": {
+      "type": "string",
+      "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+     },
+     "provenance": {
+      "enum": [
+       "aa_fetched",
+       "ai_inferred",
+       "demo_synthetic",
+       "document_extracted",
+       "user_entered"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "member_id",
+     "kind",
+     "monthly_net"
+    ]
+   }
+  },
+  "assets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "owner_id": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "arbitrage_fund",
+       "current",
+       "debt_fund",
+       "epf",
+       "equity_fund",
+       "fd",
+       "gold_etf",
+       "hybrid_fund",
+       "liquid_fund",
+       "nps",
+       "other_locked",
+       "ppf",
+       "real_estate",
+       "savings",
+       "stocks",
+       "ulip"
+      ]
+     },
+     "label": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     },
+     "bank": {
+      "type": "string"
+     },
+     "earmark": {
+      "enum": [
+       "retirement",
+       "education",
+       "emergency",
+       null
+      ]
+     },
+     "theme": {
+      "type": "string"
+     },
+     "provenance": {
+      "enum": [
+       "aa_fetched",
+       "ai_inferred",
+       "demo_synthetic",
+       "document_extracted",
+       "user_entered"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "owner_id",
+     "kind",
+     "value"
+    ]
+   }
+  },
+  "liabilities": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "business_loan",
+       "credit_card",
+       "education_loan",
+       "gold_loan",
+       "home_loan",
+       "other",
+       "personal_loan",
+       "vehicle_loan"
+      ]
+     },
+     "label": {
+      "type": "string"
+     },
+     "emi": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     },
+     "outstanding": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     },
+     "parties": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "properties": {
+        "member_id": {
+         "type": "string"
+        },
+        "role": {
+         "enum": [
+          "borrower",
+          "co_borrower",
+          "guarantor"
+         ]
+        }
+       },
+       "required": [
+        "member_id",
+        "role"
+       ]
+      }
+     },
+     "secures_primary_home": {
+      "type": "boolean"
+     },
+     "paid_by_business": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "emi",
+     "outstanding",
+     "parties"
+    ]
+   }
+  },
+  "policies": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "critical_illness",
+       "group_term_life",
+       "health",
+       "personal_accident",
+       "super_top_up",
+       "term_life"
+      ]
+     },
+     "label": {
+      "type": "string"
+     },
+     "insured": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "sum_insured": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     },
+     "employer_income_source_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "end_condition": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "insured",
+     "sum_insured"
+    ]
+   }
+  },
+  "obligations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "category": {
+      "enum": [
+       "basic_living",
+       "debt_service",
+       "education",
+       "healthcare_care",
+       "healthcare_premium",
+       "housing",
+       "other",
+       "term_life_premium"
+      ]
+     },
+     "label": {
+      "type": "string"
+     },
+     "monthly": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     },
+     "protected": {
+      "type": "boolean"
+     },
+     "unprotect_reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "beneficiary_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "annual": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "month": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 12
+        },
+        "amount": {
+         "type": "string",
+         "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+        }
+       },
+       "required": [
+        "month",
+        "amount"
+       ]
+      }
+     },
+     "linked_liability_id": {
+      "type": "string"
+     },
+     "linked_policy_id": {
+      "type": "string"
+     },
+     "funders": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "payer_id": {
+         "type": "string"
+        },
+        "share": {
+         "type": "string",
+         "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+        }
+       },
+       "required": [
+        "payer_id",
+        "share"
+       ]
+      }
+     }
+    },
+    "required": [
+     "id",
+     "category",
+     "monthly"
+    ]
+   }
+  },
+  "dependencies": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "provider_id": {
+      "type": "string"
+     },
+     "dependant_id": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "care",
+       "debt_guarantee",
+       "education",
+       "healthcare",
+       "housing",
+       "income"
+      ]
+     },
+     "share": {
+      "type": "string",
+      "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+     },
+     "until_rule": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "provider_id",
+     "dependant_id",
+     "kind",
+     "share"
+    ]
+   }
+  },
+  "discretionary_monthly": {
+   "type": "string",
+   "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+  },
+  "goals": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "beneficiary_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "cost_today": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     },
+     "due_in_months": {
+      "type": "integer"
+     },
+     "inflation": {
+      "type": "string",
+      "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+     },
+     "corpus_asset_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "cost_today",
+     "due_in_months"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "id",
+  "as_of",
+  "members",
+  "income_sources",
+  "assets",
+  "obligations"
+ ]
+}

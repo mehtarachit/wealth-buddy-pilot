@@ -1,0 +1,281 @@
+{
+ "schema_version": "1.0",
+ "id": "re02-rao-bengaluru",
+ "tenant_id": "tenant-re02-rao-bengaluru",
+ "label": "Rao family (RE-02 golden example)",
+ "city": "Bengaluru",
+ "shape": "Blueprint RE-02: couple, one child, one dependent parent",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Mirrors the blueprint's golden example: E_ess 85,000; EMI 45,000; premiums 6,000; discretionary cut to zero.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Ananya Rao (demo)",
+   "age": 38,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Vikram Rao (demo)",
+   "age": 37,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Ira Rao (demo)",
+   "age": 6,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  },
+  {
+   "id": "m4",
+   "name": "Sharada Rao (demo)",
+   "age": 68,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  },
+  {
+   "from": "m4",
+   "to": "m1",
+   "kind": "parent"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "180000",
+   "sector": "it_services",
+   "variable_share": "0.15",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "60000",
+   "sector": "education",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings account",
+   "value": "300000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank A"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "Fixed deposit",
+   "value": "400000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank B"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m2",
+   "kind": "liquid_fund",
+   "label": "Liquid fund",
+   "value": "200000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity mutual funds",
+   "value": "1500000",
+   "provenance": "demo_synthetic",
+   "theme": "tech"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "1200000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "home_loan",
+   "label": "Home loan",
+   "emi": "45000",
+   "outstanding": "4800000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    },
+    {
+     "member_id": "m2",
+     "role": "co_borrower"
+    }
+   ],
+   "secures_primary_home": true,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "group_term_life",
+   "label": "Employer group term (A)",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "3000000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Employer group health",
+   "insured": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "sum_insured": "500000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p3",
+   "kind": "health",
+   "label": "Family floater",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "1000000"
+  },
+  {
+   "id": "p4",
+   "kind": "term_life",
+   "label": "Term life (A)",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "20000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Food, utilities, transport, medicines",
+   "monthly": "70000",
+   "beneficiary_id": null,
+   "funders": [
+    {
+     "payer_id": "m1",
+     "share": "0.75"
+    },
+    {
+     "payer_id": "m2",
+     "share": "0.25"
+    }
+   ]
+  },
+  {
+   "id": "o2",
+   "category": "education",
+   "label": "Ira's school fees",
+   "monthly": "15000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o3",
+   "category": "housing",
+   "label": "Home loan EMI",
+   "monthly": "45000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o4",
+   "category": "healthcare_premium",
+   "label": "Family floater premium",
+   "monthly": "2500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p3"
+  },
+  {
+   "id": "o5",
+   "category": "term_life_premium",
+   "label": "Term life premium",
+   "monthly": "3500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p4"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m3",
+   "kind": "education",
+   "share": "1",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m1",
+   "dependant_id": "m4",
+   "kind": "healthcare",
+   "share": "1",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m1",
+   "dependant_id": "m4",
+   "kind": "income",
+   "share": "1",
+   "until_rule": null
+  }
+ ],
+ "discretionary_monthly": "0",
+ "goals": [
+  {
+   "id": "g1",
+   "kind": "education",
+   "label": "Ira's degree",
+   "beneficiary_id": "m3",
+   "cost_today": "2500000",
+   "due_in_months": 144,
+   "inflation": "0.08"
+  }
+ ]
+}

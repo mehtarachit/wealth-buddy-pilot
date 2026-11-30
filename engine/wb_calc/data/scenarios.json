@@ -1,0 +1,1217 @@
+{
+ "id": "scenario-packs@1",
+ "status": "provisional",
+ "cases": [
+  "base",
+  "severe",
+  "extreme"
+ ],
+ "case_note": "Case names follow blueprint v1.1 (Base/Severe/Extreme) until D-17 is decided; v1.2 proposes Best/Base/Downside/Severe.",
+ "order": [
+  "unemployment",
+  "mass_layoffs",
+  "recession",
+  "market_crash",
+  "ai_correction",
+  "pandemic",
+  "medical_emergency",
+  "disability",
+  "death_of_earner",
+  "marriage",
+  "maternity",
+  "education_fees",
+  "parents_healthcare",
+  "layoff_then_illness",
+  "sandwich_squeeze",
+  "founder_failure",
+  "death_plus_crash"
+ ],
+ "templates": {
+  "unemployment": {
+   "label": "Job loss of the main earner",
+   "kind": "shock",
+   "mvp_form": "ST+PB",
+   "evidence": [
+    "EV-070",
+    "EV-080",
+    "EV-082"
+   ],
+   "summary": "The main earner loses their job. Months without income 4/9/15, severance 2/1/0 months, re-entry pay 100/85/70%. Employer-linked covers end at exit.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 4,
+      "factor": "0",
+      "reentry_factor": "1.00",
+      "ends_employment": true
+     },
+     {
+      "type": "severance",
+      "target": "primary_earner",
+      "month": 1,
+      "months_of_pay": 2
+     }
+    ],
+    "severe": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 9,
+      "factor": "0",
+      "reentry_factor": "0.85",
+      "ends_employment": true
+     },
+     {
+      "type": "severance",
+      "target": "primary_earner",
+      "month": 1,
+      "months_of_pay": 1
+     }
+    ],
+    "extreme": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 15,
+      "factor": "0",
+      "reentry_factor": "0.70",
+      "ends_employment": true
+     },
+     {
+      "type": "severance",
+      "target": "primary_earner",
+      "month": 1,
+      "months_of_pay": 0
+     }
+    ]
+   }
+  },
+  "mass_layoffs": {
+   "label": "Mass layoffs in the main earner's sector",
+   "kind": "shock",
+   "mvp_form": "ST+CL",
+   "evidence": [
+    "EV-070"
+   ],
+   "summary": "Unemployment plus a second earner in the same sector losing part of their pay, and bonuses or ESOP income stopping. Layoff trackers are signals only.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 6,
+      "factor": "0",
+      "reentry_factor": "1.00",
+      "ends_employment": true
+     },
+     {
+      "type": "severance",
+      "target": "primary_earner",
+      "month": 1,
+      "months_of_pay": 2
+     },
+     {
+      "type": "income",
+      "target": "sector_peers",
+      "start": 1,
+      "months": 6,
+      "factor": "0.75",
+      "ends_employment": false
+     },
+     {
+      "type": "income",
+      "target": "salaried",
+      "start": 1,
+      "months": 6,
+      "factor": "1",
+      "variable_factor": "0"
+     }
+    ],
+    "severe": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 12,
+      "factor": "0",
+      "reentry_factor": "0.85",
+      "ends_employment": true
+     },
+     {
+      "type": "severance",
+      "target": "primary_earner",
+      "month": 1,
+      "months_of_pay": 1
+     },
+     {
+      "type": "income",
+      "target": "sector_peers",
+      "start": 1,
+      "months": 12,
+      "factor": "0.50",
+      "ends_employment": false
+     },
+     {
+      "type": "income",
+      "target": "salaried",
+      "start": 1,
+      "months": 12,
+      "factor": "1",
+      "variable_factor": "0"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 18,
+      "factor": "0",
+      "reentry_factor": "0.70",
+      "ends_employment": true
+     },
+     {
+      "type": "severance",
+      "target": "primary_earner",
+      "month": 1,
+      "months_of_pay": 0
+     },
+     {
+      "type": "income",
+      "target": "sector_peers",
+      "start": 1,
+      "months": 18,
+      "factor": "0.50",
+      "ends_employment": false
+     },
+     {
+      "type": "income",
+      "target": "salaried",
+      "start": 1,
+      "months": 18,
+      "factor": "1",
+      "variable_factor": "0"
+     }
+    ]
+   }
+  },
+  "recession": {
+   "label": "Recession",
+   "kind": "shock",
+   "mvp_form": "ST+CL",
+   "evidence": [
+    "EV-099"
+   ],
+   "summary": "Fixed pay 0/-10/-20%, variable pay -50/-100/-100%, self-employed and gig income -20/-40/-60%, rent received 0/-20/-40%, essentials up 0/2/4 points.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "income",
+      "target": "salaried",
+      "start": 1,
+      "months": 12,
+      "factor": "1.00",
+      "variable_factor": "0.50"
+     },
+     {
+      "type": "income",
+      "target": "business_or_gig",
+      "start": 1,
+      "months": 12,
+      "factor": "0.80"
+     },
+     {
+      "type": "income",
+      "target": "rental",
+      "start": 1,
+      "months": 12,
+      "factor": "1.00"
+     },
+     {
+      "type": "expense",
+      "categories": [
+       "basic_living"
+      ],
+      "start": 1,
+      "months": 12,
+      "pct": "0"
+     }
+    ],
+    "severe": [
+     {
+      "type": "income",
+      "target": "salaried",
+      "start": 1,
+      "months": 18,
+      "factor": "0.90",
+      "variable_factor": "0"
+     },
+     {
+      "type": "income",
+      "target": "business_or_gig",
+      "start": 1,
+      "months": 18,
+      "factor": "0.60"
+     },
+     {
+      "type": "income",
+      "target": "rental",
+      "start": 1,
+      "months": 18,
+      "factor": "0.80"
+     },
+     {
+      "type": "expense",
+      "categories": [
+       "basic_living"
+      ],
+      "start": 1,
+      "months": 18,
+      "pct": "0.02"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "income",
+      "target": "salaried",
+      "start": 1,
+      "months": 24,
+      "factor": "0.80",
+      "variable_factor": "0"
+     },
+     {
+      "type": "income",
+      "target": "business_or_gig",
+      "start": 1,
+      "months": 24,
+      "factor": "0.40"
+     },
+     {
+      "type": "income",
+      "target": "rental",
+      "start": 1,
+      "months": 24,
+      "factor": "0.60"
+     },
+     {
+      "type": "expense",
+      "categories": [
+       "basic_living"
+      ],
+      "start": 1,
+      "months": 24,
+      "pct": "0.04"
+     }
+    ]
+   }
+  },
+  "market_crash": {
+   "label": "Global market crash",
+   "kind": "shock",
+   "mvp_form": "ST+PB",
+   "evidence": [
+    "EV-095",
+    "EV-096"
+   ],
+   "summary": "Indian equity -20/-40/-60%, credit-risk debt -2/-8/-20%, recovery 12/36/60 months. Equity sold during the crash takes the crash haircut. Gold gains are not counted.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "market",
+      "start": 1,
+      "months": 12,
+      "equity": "0.20",
+      "tech_equity": "0.20",
+      "debt_credit": "0.02"
+     },
+     {
+      "type": "income",
+      "target": "investment_income",
+      "start": 1,
+      "months": 12,
+      "factor": "0.90"
+     }
+    ],
+    "severe": [
+     {
+      "type": "market",
+      "start": 1,
+      "months": 36,
+      "equity": "0.40",
+      "tech_equity": "0.40",
+      "debt_credit": "0.08"
+     },
+     {
+      "type": "income",
+      "target": "investment_income",
+      "start": 1,
+      "months": 36,
+      "factor": "0.75"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "market",
+      "start": 1,
+      "months": 60,
+      "equity": "0.60",
+      "tech_equity": "0.60",
+      "debt_credit": "0.20"
+     },
+     {
+      "type": "income",
+      "target": "investment_income",
+      "start": 1,
+      "months": 60,
+      "factor": "0.60"
+     }
+    ]
+   }
+  },
+  "ai_correction": {
+   "label": "Hypothetical AI-sector correction",
+   "kind": "shock",
+   "mvp_form": "ST+CL",
+   "evidence": [
+    "EV-097"
+   ],
+   "summary": "Labelled hypothetical, not a forecast. AI-exposed earner out 3/9/18 months, re-entry 95/80/65%, other tech earners -0/-30/-50%, broad equity -15/-30/-45%, tech equity -30/-50/-75%.",
+   "hypothetical": true,
+   "cases": {
+    "base": [
+     {
+      "type": "income",
+      "target": "tech_primary",
+      "start": 1,
+      "months": 3,
+      "factor": "0",
+      "reentry_factor": "0.95",
+      "ends_employment": true
+     },
+     {
+      "type": "income",
+      "target": "tech_others",
+      "start": 1,
+      "months": 3,
+      "factor": "1.00"
+     },
+     {
+      "type": "market",
+      "start": 1,
+      "months": 36,
+      "equity": "0.15",
+      "tech_equity": "0.30",
+      "debt_credit": "0.02"
+     }
+    ],
+    "severe": [
+     {
+      "type": "income",
+      "target": "tech_primary",
+      "start": 1,
+      "months": 9,
+      "factor": "0",
+      "reentry_factor": "0.80",
+      "ends_employment": true
+     },
+     {
+      "type": "income",
+      "target": "tech_others",
+      "start": 1,
+      "months": 9,
+      "factor": "0.70"
+     },
+     {
+      "type": "market",
+      "start": 1,
+      "months": 36,
+      "equity": "0.30",
+      "tech_equity": "0.50",
+      "debt_credit": "0.02"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "income",
+      "target": "tech_primary",
+      "start": 1,
+      "months": 18,
+      "factor": "0",
+      "reentry_factor": "0.65",
+      "ends_employment": true
+     },
+     {
+      "type": "income",
+      "target": "tech_others",
+      "start": 1,
+      "months": 18,
+      "factor": "0.50"
+     },
+     {
+      "type": "market",
+      "start": 1,
+      "months": 36,
+      "equity": "0.45",
+      "tech_equity": "0.75",
+      "debt_credit": "0.02"
+     }
+    ]
+   }
+  },
+  "medical_emergency": {
+   "label": "Medical emergency",
+   "kind": "shock",
+   "mvp_form": "ST+PB",
+   "evidence": [
+    "EV-072",
+    "EV-031",
+    "EV-032",
+    "EV-076"
+   ],
+   "summary": "Hospitalisation costing Rs 3L/10L/25L (metro adult, estimate), non-payables 10/15/25%, post-discharge 10/25/50% of the event, patient off work 1/3/6 months, caregiver 0/1/3 months. Claims paid only from covers in force.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "medical_event",
+      "target": "medical_patient",
+      "month": 1,
+      "cost": "300000",
+      "non_payable_pct": "0.10",
+      "post_discharge_pct": "0.10",
+      "claim_delay_months": 0
+     },
+     {
+      "type": "income",
+      "target": "medical_patient",
+      "start": 1,
+      "months": 1,
+      "factor": "0"
+     },
+     {
+      "type": "income",
+      "target": "caregiver",
+      "start": 1,
+      "months": 0,
+      "factor": "0"
+     }
+    ],
+    "severe": [
+     {
+      "type": "medical_event",
+      "target": "medical_patient",
+      "month": 1,
+      "cost": "1000000",
+      "non_payable_pct": "0.15",
+      "post_discharge_pct": "0.25",
+      "claim_delay_months": 1
+     },
+     {
+      "type": "income",
+      "target": "medical_patient",
+      "start": 1,
+      "months": 3,
+      "factor": "0"
+     },
+     {
+      "type": "income",
+      "target": "caregiver",
+      "start": 1,
+      "months": 1,
+      "factor": "0"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "medical_event",
+      "target": "medical_patient",
+      "month": 1,
+      "cost": "2500000",
+      "non_payable_pct": "0.25",
+      "post_discharge_pct": "0.50",
+      "claim_delay_months": 3
+     },
+     {
+      "type": "income",
+      "target": "medical_patient",
+      "start": 1,
+      "months": 6,
+      "factor": "0"
+     },
+     {
+      "type": "income",
+      "target": "caregiver",
+      "start": 1,
+      "months": 3,
+      "factor": "0"
+     }
+    ]
+   }
+  },
+  "disability": {
+   "label": "Disability of the main earner",
+   "kind": "shock",
+   "mvp_form": "ST+CL",
+   "evidence": [
+    "EV-038",
+    "EV-089"
+   ],
+   "summary": "Base: temporary total disability for 3 months. Severe: 6 months, then permanent partial (-30% pay). Extreme: permanent total disability with lifelong care costs.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 3,
+      "factor": "0",
+      "reentry_factor": "1.00"
+     },
+     {
+      "type": "care_cost",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 3,
+      "monthly": "10000"
+     }
+    ],
+    "severe": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 6,
+      "factor": "0",
+      "reentry_factor": "0.70"
+     },
+     {
+      "type": "care_cost",
+      "target": "primary_earner",
+      "start": 1,
+      "months": 6,
+      "monthly": "20000"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "income",
+      "target": "primary_earner",
+      "start": 1,
+      "months": null,
+      "factor": "0",
+      "ends_employment": true
+     },
+     {
+      "type": "care_cost",
+      "target": "primary_earner",
+      "start": 1,
+      "months": null,
+      "monthly": "40000"
+     },
+     {
+      "type": "lump",
+      "category": "healthcare_care",
+      "label": "Rehabilitation and home modification",
+      "amount": "200000",
+      "month": 1,
+      "target": "primary_earner"
+     }
+    ]
+   }
+  },
+  "death_of_earner": {
+   "label": "Death of the main earner",
+   "kind": "shock",
+   "mvp_form": "ST+PB",
+   "evidence": [
+    "EV-087",
+    "EV-089",
+    "EV-038"
+   ],
+   "summary": "Income stops permanently, the deceased's own costs end, basic living falls 15%, final expenses Rs 1/2/3L, and life claims pay out 2/3/4 months later only from covers in force.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "death",
+      "target": "primary_earner",
+      "month": 1,
+      "personal_cost_cut": "0.15",
+      "final_expenses": "100000",
+      "claim_delay_months": 2
+     }
+    ],
+    "severe": [
+     {
+      "type": "death",
+      "target": "primary_earner",
+      "month": 1,
+      "personal_cost_cut": "0.15",
+      "final_expenses": "200000",
+      "claim_delay_months": 3
+     }
+    ],
+    "extreme": [
+     {
+      "type": "death",
+      "target": "primary_earner",
+      "month": 1,
+      "personal_cost_cut": "0.15",
+      "final_expenses": "300000",
+      "claim_delay_months": 4
+     }
+    ]
+   }
+  },
+  "marriage": {
+   "label": "Marriage in the family",
+   "kind": "life_event",
+   "mvp_form": "LE",
+   "evidence": [],
+   "summary": "Wedding costs Rs 8L/15L/25L (user-entered in real use) and a larger household afterwards. A wedding is not a protected essential.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "lump",
+      "category": "other",
+      "label": "Wedding",
+      "amount": "800000",
+      "month": 3,
+      "protected": false
+     },
+     {
+      "type": "new_obligation",
+      "category": "basic_living",
+      "label": "Larger household",
+      "monthly": "10000",
+      "start": 4
+     }
+    ],
+    "severe": [
+     {
+      "type": "lump",
+      "category": "other",
+      "label": "Wedding",
+      "amount": "1500000",
+      "month": 3,
+      "protected": false
+     },
+     {
+      "type": "new_obligation",
+      "category": "basic_living",
+      "label": "Larger household",
+      "monthly": "15000",
+      "start": 4
+     }
+    ],
+    "extreme": [
+     {
+      "type": "lump",
+      "category": "other",
+      "label": "Wedding",
+      "amount": "2500000",
+      "month": 3,
+      "protected": false
+     },
+     {
+      "type": "new_obligation",
+      "category": "basic_living",
+      "label": "Larger household",
+      "monthly": "20000",
+      "start": 4
+     }
+    ]
+   }
+  },
+  "maternity": {
+   "label": "Maternity or adoption leave",
+   "kind": "life_event",
+   "mvp_form": "LE",
+   "evidence": [
+    "EV-086"
+   ],
+   "summary": "26 weeks of paid leave, then 0/6/12 unpaid months, delivery costs Rs 0.5L/1.5L/3L and new childcare costs.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "lump",
+      "category": "healthcare_care",
+      "label": "Delivery and newborn care",
+      "amount": "50000",
+      "month": 6,
+      "target": "maternity_parent"
+     },
+     {
+      "type": "income",
+      "target": "maternity_parent",
+      "start": 7,
+      "months": 0,
+      "factor": "0"
+     },
+     {
+      "type": "new_obligation",
+      "category": "basic_living",
+      "label": "Childcare",
+      "monthly": "8000",
+      "start": 7
+     }
+    ],
+    "severe": [
+     {
+      "type": "lump",
+      "category": "healthcare_care",
+      "label": "Delivery and newborn care",
+      "amount": "150000",
+      "month": 6,
+      "target": "maternity_parent"
+     },
+     {
+      "type": "income",
+      "target": "maternity_parent",
+      "start": 7,
+      "months": 6,
+      "factor": "0"
+     },
+     {
+      "type": "new_obligation",
+      "category": "basic_living",
+      "label": "Childcare",
+      "monthly": "15000",
+      "start": 7
+     }
+    ],
+    "extreme": [
+     {
+      "type": "lump",
+      "category": "healthcare_care",
+      "label": "Delivery and newborn care",
+      "amount": "300000",
+      "month": 6,
+      "target": "maternity_parent"
+     },
+     {
+      "type": "income",
+      "target": "maternity_parent",
+      "start": 7,
+      "months": 12,
+      "factor": "0"
+     },
+     {
+      "type": "new_obligation",
+      "category": "basic_living",
+      "label": "Childcare",
+      "monthly": "25000",
+      "start": 7
+     }
+    ]
+   }
+  },
+  "education_fees": {
+   "label": "Children's education fee year",
+   "kind": "life_event",
+   "mvp_form": "LE",
+   "evidence": [
+    "EV-088"
+   ],
+   "summary": "A heavy fee year for the youngest child: Rs 3L/6L/10L at admission plus monthly coaching or hostel costs.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "lump",
+      "category": "education",
+      "label": "Admission and annual fees",
+      "amount": "300000",
+      "month": 3,
+      "target": "youngest_child"
+     },
+     {
+      "type": "new_obligation",
+      "category": "education",
+      "label": "Coaching and hostel",
+      "monthly": "5000",
+      "start": 4,
+      "target": "youngest_child"
+     }
+    ],
+    "severe": [
+     {
+      "type": "lump",
+      "category": "education",
+      "label": "Admission and annual fees",
+      "amount": "600000",
+      "month": 3,
+      "target": "youngest_child"
+     },
+     {
+      "type": "new_obligation",
+      "category": "education",
+      "label": "Coaching and hostel",
+      "monthly": "10000",
+      "start": 4,
+      "target": "youngest_child"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "lump",
+      "category": "education",
+      "label": "Admission and annual fees",
+      "amount": "1000000",
+      "month": 3,
+      "target": "youngest_child"
+     },
+     {
+      "type": "new_obligation",
+      "category": "education",
+      "label": "Coaching and hostel",
+      "monthly": "15000",
+      "start": 4,
+      "target": "youngest_child"
+     }
+    ]
+   }
+  },
+  "parents_healthcare": {
+   "label": "Parent's healthcare",
+   "kind": "life_event",
+   "mvp_form": "LE",
+   "evidence": [
+    "EV-079",
+    "EV-032"
+   ],
+   "summary": "The eldest family member is hospitalised (Rs 3L/8L/15L, 20% co-pay), then needs ongoing care. Extreme adds a second event a year later.",
+   "hypothetical": false,
+   "cases": {
+    "base": [
+     {
+      "type": "medical_event",
+      "target": "eldest_member",
+      "month": 1,
+      "cost": "300000",
+      "non_payable_pct": "0.20",
+      "post_discharge_pct": "0.10",
+      "claim_delay_months": 0
+     },
+     {
+      "type": "income",
+      "target": "caregiver",
+      "start": 1,
+      "months": 0,
+      "factor": "0"
+     },
+     {
+      "type": "care_cost",
+      "target": "eldest_member",
+      "start": 2,
+      "months": 12,
+      "monthly": "5000"
+     }
+    ],
+    "severe": [
+     {
+      "type": "medical_event",
+      "target": "eldest_member",
+      "month": 1,
+      "cost": "800000",
+      "non_payable_pct": "0.20",
+      "post_discharge_pct": "0.25",
+      "claim_delay_months": 1
+     },
+     {
+      "type": "income",
+      "target": "caregiver",
+      "start": 1,
+      "months": 1,
+      "factor": "0"
+     },
+     {
+      "type": "care_cost",
+      "target": "eldest_member",
+      "start": 2,
+      "months": 24,
+      "monthly": "10000"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "medical_event",
+      "target": "eldest_member",
+      "month": 1,
+      "cost": "1500000",
+      "non_payable_pct": "0.20",
+      "post_discharge_pct": "0.50",
+      "claim_delay_months": 2
+     },
+     {
+      "type": "income",
+      "target": "caregiver",
+      "start": 1,
+      "months": 2,
+      "factor": "0"
+     },
+     {
+      "type": "care_cost",
+      "target": "eldest_member",
+      "start": 2,
+      "months": null,
+      "monthly": "20000"
+     },
+     {
+      "type": "medical_event",
+      "target": "eldest_member",
+      "month": 13,
+      "cost": "1500000",
+      "non_payable_pct": "0.20",
+      "post_discharge_pct": "0.50",
+      "claim_delay_months": 2
+     }
+    ]
+   }
+  }
+ },
+ "compounds": {
+  "pandemic": {
+   "label": "COVID-19-like pandemic",
+   "kind": "compound",
+   "mvp_form": "ST+CL",
+   "evidence": [
+    "EV-071",
+    "EV-098"
+   ],
+   "summary": "Built-in compound: job loss + market crash + hospitalisation (two in Extreme) + essentials +10% + T2 redemptions delayed by a month; gig income falls or stops.",
+   "compose": [
+    {
+     "template": "unemployment",
+     "at": 1
+    },
+    {
+     "template": "market_crash",
+     "at": 1
+    },
+    {
+     "template": "medical_emergency",
+     "at": 2
+    }
+   ],
+   "extra": {
+    "base": [
+     {
+      "type": "expense",
+      "categories": [
+       "basic_living"
+      ],
+      "start": 1,
+      "months": 12,
+      "pct": "0.10"
+     },
+     {
+      "type": "friction",
+      "tiers": [
+       "T2"
+      ],
+      "start": 1,
+      "months": 1
+     },
+     {
+      "type": "income",
+      "target": "gig",
+      "start": 1,
+      "months": 3,
+      "factor": "0.5"
+     }
+    ],
+    "severe": [
+     {
+      "type": "expense",
+      "categories": [
+       "basic_living"
+      ],
+      "start": 1,
+      "months": 12,
+      "pct": "0.10"
+     },
+     {
+      "type": "friction",
+      "tiers": [
+       "T2"
+      ],
+      "start": 1,
+      "months": 1
+     },
+     {
+      "type": "income",
+      "target": "gig",
+      "start": 1,
+      "months": 6,
+      "factor": "0.25"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "expense",
+      "categories": [
+       "basic_living"
+      ],
+      "start": 1,
+      "months": 12,
+      "pct": "0.10"
+     },
+     {
+      "type": "friction",
+      "tiers": [
+       "T2"
+      ],
+      "start": 1,
+      "months": 1
+     },
+     {
+      "type": "income",
+      "target": "gig",
+      "start": 1,
+      "months": 9,
+      "factor": "0"
+     },
+     {
+      "type": "medical_event",
+      "target": "caregiver",
+      "month": 4,
+      "cost": "1000000",
+      "non_payable_pct": "0.15",
+      "post_discharge_pct": "0.25",
+      "claim_delay_months": 1
+     }
+    ]
+   }
+  },
+  "layoff_then_illness": {
+   "label": "Layoff, then illness",
+   "kind": "compound",
+   "mvp_form": "ST",
+   "evidence": [],
+   "summary": "Job loss, then a medical emergency in month 3, after group health cover has already ended.",
+   "compose": [
+    {
+     "template": "unemployment",
+     "at": 1
+    },
+    {
+     "template": "medical_emergency",
+     "at": 3
+    }
+   ],
+   "extra": {}
+  },
+  "sandwich_squeeze": {
+   "label": "Sandwich squeeze",
+   "kind": "compound",
+   "mvp_form": "ST",
+   "evidence": [],
+   "summary": "A heavy education fee year, a parent's health event and a recession at once. Common at age 40-55.",
+   "compose": [
+    {
+     "template": "education_fees",
+     "at": 1
+    },
+    {
+     "template": "parents_healthcare",
+     "at": 1
+    },
+    {
+     "template": "recession",
+     "at": 1
+    }
+   ],
+   "extra": {}
+  },
+  "founder_failure": {
+   "label": "Founder's business fails",
+   "kind": "compound",
+   "mvp_form": "ST",
+   "evidence": [],
+   "summary": "Business income stops, a personal guarantee on the business loan is called, and the founder looks for work.",
+   "compose": [],
+   "extra": {
+    "base": [
+     {
+      "type": "income",
+      "target": "business_owners",
+      "start": 1,
+      "months": 6,
+      "factor": "0",
+      "reentry_factor": "0.80"
+     },
+     {
+      "type": "guarantee_called",
+      "start": 2,
+      "share_of_emi": "0.50",
+      "lump_pct": "0"
+     }
+    ],
+    "severe": [
+     {
+      "type": "income",
+      "target": "business_owners",
+      "start": 1,
+      "months": 12,
+      "factor": "0",
+      "reentry_factor": "0.60"
+     },
+     {
+      "type": "guarantee_called",
+      "start": 2,
+      "share_of_emi": "1.00",
+      "lump_pct": "0.05"
+     }
+    ],
+    "extreme": [
+     {
+      "type": "income",
+      "target": "business_owners",
+      "start": 1,
+      "months": 18,
+      "factor": "0",
+      "reentry_factor": "0.40"
+     },
+     {
+      "type": "guarantee_called",
+      "start": 2,
+      "share_of_emi": "1.00",
+      "lump_pct": "0.10"
+     }
+    ]
+   }
+  },
+  "death_plus_crash": {
+   "label": "Death of an earner during a crash",
+   "kind": "compound",
+   "mvp_form": "ST",
+   "evidence": [],
+   "summary": "Death of the main earner while markets are down, so survivors would sell low. Checks claim liquidity.",
+   "compose": [
+    {
+     "template": "death_of_earner",
+     "at": 1
+    },
+    {
+     "template": "market_crash",
+     "at": 1
+    }
+   ],
+   "extra": {}
+  }
+ }
+}

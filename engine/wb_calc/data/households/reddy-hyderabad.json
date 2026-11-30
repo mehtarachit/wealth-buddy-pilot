@@ -1,0 +1,232 @@
+{
+ "schema_version": "1.0",
+ "id": "reddy-hyderabad",
+ "tenant_id": "tenant-reddy-hyderabad",
+ "label": "Reddy couple",
+ "city": "Hyderabad",
+ "shape": "Dual earners in the same sector (IT)",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Both partners work in IT services, so one sector shock hits both incomes.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Karthik Reddy (demo)",
+   "age": 34,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Sneha Reddy (demo)",
+   "age": 33,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Arjun (demo)",
+   "age": 3,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "140000",
+   "sector": "it_services",
+   "variable_share": "0.2",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "110000",
+   "sector": "it_services",
+   "variable_share": "0.2",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "250000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank C"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m2",
+   "kind": "liquid_fund",
+   "label": "Liquid fund",
+   "value": "300000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "stocks",
+   "label": "Employer RSUs",
+   "value": "900000",
+   "provenance": "demo_synthetic",
+   "theme": "tech"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m2",
+   "kind": "equity_fund",
+   "label": "Equity funds",
+   "value": "700000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF (Karthik)",
+   "value": "800000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m2",
+   "kind": "epf",
+   "label": "EPF (Sneha)",
+   "value": "600000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "home_loan",
+   "label": "Home loan",
+   "emi": "60000",
+   "outstanding": "7000000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    },
+    {
+     "member_id": "m2",
+     "role": "co_borrower"
+    }
+   ],
+   "secures_primary_home": true,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Group health (Karthik)",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "500000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Group health (Sneha)",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "500000",
+   "employer_income_source_id": "i2",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p3",
+   "kind": "term_life",
+   "label": "Term life (Karthik)",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "15000000"
+  },
+  {
+   "id": "p4",
+   "kind": "term_life",
+   "label": "Term life (Sneha)",
+   "insured": [
+    "m2"
+   ],
+   "sum_insured": "10000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Household essentials",
+   "monthly": "55000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Home loan EMI",
+   "monthly": "60000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_care",
+   "label": "Daycare and paediatric care",
+   "monthly": "12000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o4",
+   "category": "term_life_premium",
+   "label": "Term premium (Karthik)",
+   "monthly": "1800",
+   "beneficiary_id": null,
+   "linked_policy_id": "p3"
+  },
+  {
+   "id": "o5",
+   "category": "term_life_premium",
+   "label": "Term premium (Sneha)",
+   "monthly": "1200",
+   "beneficiary_id": null,
+   "linked_policy_id": "p4"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "40000",
+ "goals": []
+}

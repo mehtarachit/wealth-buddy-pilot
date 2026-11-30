@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "engine[test]" -r api/requirements-dev.txt
+      - name: Engine tests (golden vectors, hand-computed cases, property tests, replay, no-LLM check)
+        run: cd engine && python -m pytest -q
+      - name: API tests (tenant isolation, idempotency, audit chain)
+        run: cd api && python -m pytest -q
+      - name: Demo households are up to date
+        run: python scripts/make_demo_households.py && git diff --exit-code engine/wb_calc/data/households
+      - name: Web build
+        run: python scripts/build_web.py
+
+  rust-crosscheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: verify-rs
+      - run: pip install -e engine
+      - name: Rust tests and golden vectors
+        run: cd verify-rs && cargo test --release && cargo run --release -- golden
+      - name: Cross-check Python engine vs Rust verifier (M1-12)
+        run: python scripts/crosscheck.py --random 1000

@@ -1,0 +1,189 @@
+{
+ "schema_version": "1.0",
+ "id": "patel-ahmedabad",
+ "tenant_id": "tenant-patel-ahmedabad",
+ "label": "Patel family",
+ "city": "Ahmedabad",
+ "shape": "A member with lifelong disability",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Their adult son has cerebral palsy; his dependency is lifelong.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Hitesh Patel (demo)",
+   "age": 52,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Jyoti Patel (demo)",
+   "age": 49,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Dev Patel (demo)",
+   "age": 22,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true,
+   "lifelong_dependency": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "business",
+   "monthly_net": "120000",
+   "sector": "textiles",
+   "variable_share": "0.4",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "rental",
+   "monthly_net": "25000",
+   "sector": null,
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "300000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank N"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "FD",
+   "value": "1200000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank N"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "debt_fund",
+   "label": "Debt fund",
+   "value": "800000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity funds",
+   "value": "1500000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m2",
+   "kind": "ppf",
+   "label": "PPF",
+   "value": "1100000",
+   "provenance": "demo_synthetic",
+   "earmark": "retirement"
+  }
+ ],
+ "liabilities": [],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Family floater",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "1000000"
+  },
+  {
+   "id": "p2",
+   "kind": "term_life",
+   "label": "Term life",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "10000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Essentials",
+   "monthly": "50000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "healthcare_care",
+   "label": "Dev's therapy and caregiver",
+   "monthly": "28000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_premium",
+   "label": "Floater premium",
+   "monthly": "3500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p1"
+  },
+  {
+   "id": "o4",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "2000",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m3",
+   "kind": "care",
+   "share": "0.7",
+   "until_rule": "lifetime"
+  },
+  {
+   "provider_id": "m2",
+   "dependant_id": "m3",
+   "kind": "care",
+   "share": "0.3",
+   "until_rule": "lifetime"
+  }
+ ],
+ "discretionary_monthly": "20000",
+ "goals": []
+}

@@ -1,0 +1,3 @@
+# Install the engine first: pip install -e engine
+fastapi>=0.115
+uvicorn[standard]>=0.30

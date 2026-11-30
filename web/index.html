@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Wealth Buddy Pilot</title>
+<meta name="description" content="Family Crisis Survival Test: can a whole family get through a prolonged crisis without sacrificing healthcare, education, housing and long-term security? Demo data only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="demo-strip" role="note">Demo pilot with synthetic Indian households. Stress tests, not predictions. Not financial advice.</div>
+<header class="top band-x">
+  <a class="brand" href="#test">Wealth Buddy <span>pilot</span></a>
+  <nav>
+    <a href="#test" data-view="test">Survival test</a>
+    <a href="#household" data-view="household">Household</a>
+    <a href="#tools" data-view="tools">Planning tools</a>
+    <a href="#about" data-view="about">About</a>
+  </nav>
+  <span id="engine-state" class="engine" aria-live="polite">Engine loading</span>
+</header>
+
+<main>
+<!-- ================= SURVIVAL TEST ================= -->
+<section id="view-test" class="view">
+  <div class="band-x controls">
+    <label class="ctl">Family
+      <select id="hh-select"></select></label>
+    <label class="ctl">Crisis
+      <select id="scen-select"></select></label>
+    <div class="ctl">Severity
+      <div class="seg" id="case-seg" role="radiogroup">
+        <button data-case="base" role="radio">Base</button><button data-case="severe" role="radio">Severe</button><button data-case="extreme" role="radio">Extreme</button>
+      </div></div>
+    <label class="ctl">Horizon <output id="hz-out">24 months</output>
+      <input id="hz" type="range" min="6" max="36" step="1" value="24"></label>
+    <details class="ctl more"><summary>Add a second shock</summary>
+      <div class="row2">
+        <select id="scen2-select"><option value="">None</option></select>
+        <select id="case2-select"><option value="base">Base</option><option value="severe" selected>Severe</option><option value="extreme">Extreme</option></select>
+        <label>starting month <input id="start2" type="number" min="1" max="36" value="3"></label>
+      </div></details>
+  </div>
+
+  <div class="band-x finding">
+    <div class="finding-text">
+      <p class="who" id="who"></p>
+      <h1 id="headline">Loading the Family Crisis Survival Test</h1>
+      <p id="subline" class="sub"></p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+
+  <div class="band-x">
+    <div class="chart-card">
+      <div class="chart-head">
+        <h2 id="chart-title">Money the family can reach, month by month</h2>
+        <div class="legend">
+          <span><i class="sw core"></i>Cash, deposits and debt funds (T0 to T2)</span>
+          <span><i class="sw t3"></i>Equity at crisis prices (T3)</span>
+          <span><i class="sw guard"></i>Protected savings (EPF, education corpus)</span>
+          <span><i class="sw bad"></i>Unpaid essentials</span>
+        </div>
+      </div>
+      <div class="fig" id="chart"></div>
+      <h3 class="strip-title">Protected essentials, funded each month?</h3>
+      <div class="scroll"><div id="strip" class="strip"></div></div>
+    </div>
+  </div>
+
+  <div class="band-x two">
+    <div class="panel" id="why"></div>
+    <div class="panel" id="family-panel"></div>
+  </div>
+
+  <div class="band-x">
+    <div class="panel">
+      <div class="panel-head"><h2>Every crisis, every severity</h2>
+        <p class="note" id="matrix-note">Select a cell to open that run.</p></div>
+      <div class="scroll"><table class="matrix" id="matrix"></table></div>
+    </div>
+  </div>
+
+  <div class="band-x">
+    <details class="panel"><summary><h2>Month by month ledger</h2></summary>
+      <div class="scroll"><table class="ledger" id="ledger"></table></div></details>
+    <details class="panel"><summary><h2>Trace and assumptions</h2></summary><div id="trace"></div></details>
+  </div>
+</section>
+
+<!-- ================= HOUSEHOLD ================= -->
+<section id="view-household" class="view" hidden>
+  <div class="band-x finding">
+    <div class="finding-text">
+      <p class="who">Household</p>
+      <h1 id="hh-title"></h1>
+      <p class="sub" id="hh-sub"></p>
+    </div>
+    <div class="figs" id="hh-figs"></div>
+  </div>
+  <div class="band-x">
+    <div class="toolbar">
+      <button id="hh-new" class="btn">New household from this one</button>
+      <button id="hh-reset" class="btn ghost">Reset to the demo version</button>
+      <button id="hh-delete" class="btn ghost" hidden>Delete my household</button>
+      <button id="hh-export" class="btn ghost">Export JSON</button>
+      <label class="btn ghost file">Import JSON <input id="hh-import" type="file" accept="application/json"></label>
+      <span id="hh-status" class="status" aria-live="polite"></span>
+    </div>
+    <p class="note">Edits are checked by the engine's validator and kept only in this browser. Demo households are never overwritten: your first edit makes a copy.</p>
+  </div>
+  <div class="band-x" id="hh-editor"></div>
+  <div class="band-x">
+    <details class="panel"><summary><h2>Edit everything as JSON</h2></summary>
+      <textarea id="hh-json" spellcheck="false" rows="18"></textarea>
+      <div class="toolbar"><button id="hh-json-apply" class="btn">Validate and apply</button></div>
+      <div id="hh-json-errors"></div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section id="view-tools" class="view" hidden>
+  <div class="band-x finding"><div class="finding-text"><p class="who">Planning tools</p>
+    <h1>The engine's calculators, one at a time</h1>
+    <p class="sub">Each runs the same tested Python functions as the survival test. Inputs are examples; change them.</p></div></div>
+  <div class="band-x tools" id="tools"></div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="view-about" class="view" hidden>
+  <div class="band-x finding"><div class="finding-text"><p class="who">About this pilot</p>
+    <h1>Foundations first: one schema, one engine, checked twice</h1>
+    <p class="sub">Built from the Wealth Buddy blueprint v1.2 around Milestone 1, the Family Crisis Survival Test.</p></div></div>
+  <div class="band-x about" id="about"></div>
+</section>
+</main>
+<footer class="band-x foot">
+  <span id="versions"></span>
+  <span>Synthetic data only. Wealth Buddy does not give investment, tax or insurance advice in this pilot.</span>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/pyodide@0.27.2/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

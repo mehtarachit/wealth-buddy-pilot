@@ -1,0 +1,287 @@
+{
+ "schema_version": "1.0",
+ "id": "mishra-lucknow",
+ "tenant_id": "tenant-mishra-lucknow",
+ "label": "Mishra joint family",
+ "city": "Lucknow",
+ "shape": "Joint family with dependent parents",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Two brothers share a home with their parents; the father has a chronic heart condition.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Alok Mishra (demo)",
+   "age": 44,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Nitin Mishra (demo)",
+   "age": 39,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Rekha Mishra (demo)",
+   "age": 42,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m4",
+   "name": "Shankar Mishra (demo)",
+   "age": 72,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true,
+   "chronic_illness": true
+  },
+  {
+   "id": "m5",
+   "name": "Kamla Mishra (demo)",
+   "age": 67,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m6",
+   "name": "Pihu (demo)",
+   "age": 10,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "sibling"
+  },
+  {
+   "from": "m1",
+   "to": "m3",
+   "kind": "spouse"
+  },
+  {
+   "from": "m4",
+   "to": "m1",
+   "kind": "parent"
+  },
+  {
+   "from": "m5",
+   "to": "m1",
+   "kind": "parent"
+  },
+  {
+   "from": "m6",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "85000",
+   "sector": "government",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "business",
+   "monthly_net": "70000",
+   "sector": "retail",
+   "variable_share": "0.5",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i3",
+   "member_id": "m4",
+   "kind": "pension",
+   "monthly_net": "18000",
+   "sector": null,
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "200000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank D"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "FDs",
+   "value": "800000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank D"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m2",
+   "kind": "current",
+   "label": "Shop current account",
+   "value": "150000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank E"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m2",
+   "kind": "gold_etf",
+   "label": "Gold ETF",
+   "value": "250000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "ppf",
+   "label": "PPF",
+   "value": "600000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m4",
+   "kind": "real_estate",
+   "label": "Ancestral plot",
+   "value": "4500000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Family floater",
+   "insured": [
+    "m1",
+    "m3",
+    "m6"
+   ],
+   "sum_insured": "500000"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Senior citizen policy",
+   "insured": [
+    "m4",
+    "m5"
+   ],
+   "sum_insured": "500000"
+  },
+  {
+   "id": "p3",
+   "kind": "term_life",
+   "label": "Term life (Alok)",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "7500000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Household essentials",
+   "monthly": "52000",
+   "beneficiary_id": null,
+   "funders": [
+    {
+     "payer_id": "m1",
+     "share": "0.6"
+    },
+    {
+     "payer_id": "m2",
+     "share": "0.4"
+    }
+   ]
+  },
+  {
+   "id": "o2",
+   "category": "healthcare_care",
+   "label": "Father's cardiac medicines and check-ups",
+   "monthly": "9000",
+   "beneficiary_id": "m4"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_premium",
+   "label": "Senior policy premium",
+   "monthly": "4500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  },
+  {
+   "id": "o4",
+   "category": "healthcare_premium",
+   "label": "Floater premium",
+   "monthly": "1800",
+   "beneficiary_id": null,
+   "linked_policy_id": "p1"
+  },
+  {
+   "id": "o5",
+   "category": "education",
+   "label": "Pihu's school",
+   "monthly": "5000",
+   "beneficiary_id": "m6"
+  },
+  {
+   "id": "o6",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "900",
+   "beneficiary_id": null,
+   "linked_policy_id": "p3"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m4",
+   "kind": "healthcare",
+   "share": "0.5",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m2",
+   "dependant_id": "m4",
+   "kind": "healthcare",
+   "share": "0.5",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m1",
+   "dependant_id": "m6",
+   "kind": "education",
+   "share": "1",
+   "until_rule": null
+  }
+ ],
+ "discretionary_monthly": "10000",
+ "goals": []
+}

@@ -1,0 +1,11 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["engine/tests", "api/tests", "-q"],
+  "python.analysis.extraPaths": ["engine", "api"],
+  "rust-analyzer.linkedProjects": ["verify-rs/Cargo.toml"],
+  "files.exclude": {"**/__pycache__": true, "**/.pytest_cache": true, "**/.hypothesis": true},
+  "editor.rulers": [120],
+  "[python]": {"editor.tabSize": 4}
+}

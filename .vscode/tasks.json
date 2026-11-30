@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label": "Setup (venv, Rust build, web build)", "type": "shell", "command": "bash scripts/setup.sh",
+     "windows": {"command": "powershell -ExecutionPolicy Bypass -File scripts/setup.ps1"}, "problemMatcher": []},
+    {"label": "Build web app", "type": "shell", "command": "${command:python.interpreterPath} scripts/build_web.py", "problemMatcher": []},
+    {"label": "Run API + app", "type": "shell", "command": "bash scripts/run.sh", "isBackground": true, "problemMatcher": []},
+    {"label": "Serve static app (like GitHub Pages)", "dependsOn": "Build web app", "type": "shell",
+     "command": "${command:python.interpreterPath} -m http.server 8765 --directory dist", "isBackground": true, "problemMatcher": []},
+    {"label": "Test: engine", "type": "shell", "command": "${command:python.interpreterPath} -m pytest -q", "options": {"cwd": "${workspaceFolder}/engine"}, "group": "test", "problemMatcher": []},
+    {"label": "Test: API", "type": "shell", "command": "${command:python.interpreterPath} -m pytest -q", "options": {"cwd": "${workspaceFolder}/api"}, "group": "test", "problemMatcher": []},
+    {"label": "Test: Rust verifier", "type": "cargo", "command": "test", "args": ["--release"], "options": {"cwd": "${workspaceFolder}/verify-rs"}, "group": "test", "problemMatcher": ["$rustc"]},
+    {"label": "Cross-check Python vs Rust (M1-12)", "type": "shell", "command": "${command:python.interpreterPath} scripts/crosscheck.py --random 1000", "group": "test", "problemMatcher": []},
+    {"label": "Test: everything", "type": "shell", "command": "bash scripts/test_all.sh", "group": {"kind": "test", "isDefault": true}, "problemMatcher": []}
+  ]
+}

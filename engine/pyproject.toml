@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wb-calc"
+version = "0.1.0"
+description = "Wealth Buddy deterministic financial engine (pilot). Demo only, not financial advice."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8", "hypothesis>=6"]
+
+[tool.setuptools.packages.find]
+include = ["wb_calc*"]
+
+[tool.setuptools.package-data]
+wb_calc = ["data/*.json", "data/households/*.json", "schema/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

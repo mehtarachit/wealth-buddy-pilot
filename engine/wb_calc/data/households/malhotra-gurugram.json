@@ -1,0 +1,225 @@
+{
+ "schema_version": "1.0",
+ "id": "malhotra-gurugram",
+ "tenant_id": "tenant-malhotra-gurugram",
+ "label": "Malhotra household",
+ "city": "Gurugram",
+ "shape": "Founder with a personal guarantee",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "A founder draws a variable salary from their startup and has personally guaranteed its working-capital loan.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Kabir Malhotra (demo)",
+   "age": 36,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Tara Malhotra (demo)",
+   "age": 35,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Zoya (demo)",
+   "age": 2,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "business",
+   "monthly_net": "200000",
+   "sector": "saas",
+   "variable_share": "0.5",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "90000",
+   "sector": "consulting",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "400000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank G"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m2",
+   "kind": "fd",
+   "label": "FD",
+   "value": "600000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank G"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "stocks",
+   "label": "Listed shares",
+   "value": "800000",
+   "provenance": "demo_synthetic",
+   "theme": "tech"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m2",
+   "kind": "epf",
+   "label": "EPF (Tara)",
+   "value": "500000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "other_locked",
+   "label": "Startup equity (illiquid)",
+   "value": "5000000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "business_loan",
+   "label": "Startup working-capital loan (guaranteed)",
+   "emi": "110000",
+   "outstanding": "5000000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "guarantor"
+    }
+   ],
+   "secures_primary_home": false,
+   "paid_by_business": true
+  },
+  {
+   "id": "l2",
+   "kind": "home_loan",
+   "label": "Home loan",
+   "emi": "55000",
+   "outstanding": "6000000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    },
+    {
+     "member_id": "m2",
+     "role": "co_borrower"
+    }
+   ],
+   "secures_primary_home": true,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Group health (Tara)",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "500000",
+   "employer_income_source_id": "i2",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "term_life",
+   "label": "Term life (Kabir)",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "20000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Essentials",
+   "monthly": "60000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Home loan EMI",
+   "monthly": "55000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l2"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_care",
+   "label": "Childcare",
+   "monthly": "15000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o4",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "2500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m3",
+   "kind": "care",
+   "share": "0.5",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m2",
+   "dependant_id": "m3",
+   "kind": "care",
+   "share": "0.5",
+   "until_rule": null
+  }
+ ],
+ "discretionary_monthly": "50000",
+ "goals": []
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "API + app (uvicorn, debug)", "type": "debugpy", "request": "launch", "module": "uvicorn",
+     "args": ["wb_api.main:app", "--app-dir", "api", "--port", "8000"], "preLaunchTask": "Build web app", "jinja": false, "justMyCode": true},
+    {"name": "Engine tests (debug)", "type": "debugpy", "request": "launch", "module": "pytest", "cwd": "${workspaceFolder}/engine", "args": ["-q"]},
+    {"name": "Survival test CLI: RE-02, AI correction severe", "type": "debugpy", "request": "launch", "module": "wb_calc.cli",
+     "cwd": "${workspaceFolder}/engine", "args": ["run", "re02-rao-bengaluru", "ai_correction", "severe"]},
+    {"name": "Cross-check Python vs Rust", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/scripts/crosscheck.py", "args": ["--random", "200"]}
+  ]
+}

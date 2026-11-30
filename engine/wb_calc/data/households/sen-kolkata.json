@@ -1,0 +1,194 @@
+{
+ "schema_version": "1.0",
+ "id": "sen-kolkata",
+ "tenant_id": "tenant-sen-kolkata",
+ "label": "Sen household",
+ "city": "Kolkata",
+ "shape": "Single parent",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "A single mother, her 10-year-old son and her own mother.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Paromita Sen (demo)",
+   "age": 40,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Rishi Sen (demo)",
+   "age": 10,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Gita Sen (demo)",
+   "age": 70,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m2",
+   "to": "m1",
+   "kind": "child"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "parent"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "75000",
+   "sector": "banking",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "120000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank F"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "FD",
+   "value": "300000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank F"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "hybrid_fund",
+   "label": "Hybrid fund",
+   "value": "250000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "700000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Group health",
+   "insured": [
+    "m1",
+    "m2"
+   ],
+   "sum_insured": "400000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Senior policy for mother",
+   "insured": [
+    "m3"
+   ],
+   "sum_insured": "300000"
+  },
+  {
+   "id": "p3",
+   "kind": "term_life",
+   "label": "Term life",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "5000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Essentials",
+   "monthly": "30000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Rent",
+   "monthly": "16000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o3",
+   "category": "education",
+   "label": "School and tuition",
+   "monthly": "7000",
+   "beneficiary_id": "m2"
+  },
+  {
+   "id": "o4",
+   "category": "healthcare_premium",
+   "label": "Mother's premium",
+   "monthly": "3000",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  },
+  {
+   "id": "o5",
+   "category": "healthcare_care",
+   "label": "Mother's medicines",
+   "monthly": "3000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o6",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "800",
+   "beneficiary_id": null,
+   "linked_policy_id": "p3"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m2",
+   "kind": "education",
+   "share": "1",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m1",
+   "dependant_id": "m3",
+   "kind": "healthcare",
+   "share": "1",
+   "until_rule": null
+  }
+ ],
+ "discretionary_monthly": "6000",
+ "goals": []
+}

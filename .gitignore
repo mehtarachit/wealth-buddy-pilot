@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+*.egg-info/
+.venv/
+venv/
+dist/
+verify-rs/target/
+.DS_Store
+.idea/

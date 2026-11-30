@@ -1,0 +1,160 @@
+{
+ "schema_version": "1.0",
+ "id": "iyer-chennai",
+ "tenant_id": "tenant-iyer-chennai",
+ "label": "Iyer couple (retired)",
+ "city": "Chennai",
+ "shape": "Retired couple drawing on investments",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Lives on a pension plus a monthly withdrawal from investments.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Venkat Iyer (demo)",
+   "age": 67,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Lalitha Iyer (demo)",
+   "age": 64,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "pension",
+   "monthly_net": "32000",
+   "sector": null,
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m1",
+   "kind": "investment_income",
+   "monthly_net": "40000",
+   "sector": null,
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "300000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank H"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "FD ladder",
+   "value": "1800000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank H"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m2",
+   "kind": "fd",
+   "label": "FD (Lalitha)",
+   "value": "600000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank I"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "debt_fund",
+   "label": "Debt funds",
+   "value": "1500000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity funds",
+   "value": "2500000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m1",
+   "kind": "real_estate",
+   "label": "Home",
+   "value": "9000000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Senior floater",
+   "insured": [
+    "m1",
+    "m2"
+   ],
+   "sum_insured": "1000000"
+  },
+  {
+   "id": "p2",
+   "kind": "super_top_up",
+   "label": "Super top-up",
+   "insured": [
+    "m1",
+    "m2"
+   ],
+   "sum_insured": "2000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Essentials",
+   "monthly": "45000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "healthcare_premium",
+   "label": "Health premiums",
+   "monthly": "7500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p1"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_care",
+   "label": "Medicines",
+   "monthly": "6000",
+   "beneficiary_id": null
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "15000",
+ "goals": []
+}

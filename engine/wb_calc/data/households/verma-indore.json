@@ -1,0 +1,206 @@
+{
+ "schema_version": "1.0",
+ "id": "verma-indore",
+ "tenant_id": "tenant-verma-indore",
+ "label": "Verma family",
+ "city": "Indore",
+ "shape": "Home loan plus education loan",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "A home loan and an education loan for their daughter's master's degree, with EMIs starting now.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Sunil Verma (demo)",
+   "age": 50,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m2",
+   "name": "Anita Verma (demo)",
+   "age": 47,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true
+  },
+  {
+   "id": "m3",
+   "name": "Riya Verma (demo)",
+   "age": 23,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "105000",
+   "sector": "telecom",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "50000",
+   "sector": "healthcare",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings",
+   "value": "180000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank O"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m2",
+   "kind": "fd",
+   "label": "FD",
+   "value": "350000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank O"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity funds",
+   "value": "450000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "1400000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "home_loan",
+   "label": "Home loan",
+   "emi": "38000",
+   "outstanding": "3200000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    },
+    {
+     "member_id": "m2",
+     "role": "co_borrower"
+    }
+   ],
+   "secures_primary_home": true,
+   "paid_by_business": false
+  },
+  {
+   "id": "l2",
+   "kind": "education_loan",
+   "label": "Riya's education loan",
+   "emi": "27000",
+   "outstanding": "2000000",
+   "parties": [
+    {
+     "member_id": "m3",
+     "role": "borrower"
+    },
+    {
+     "member_id": "m1",
+     "role": "co_borrower"
+    }
+   ],
+   "secures_primary_home": false,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Group health",
+   "insured": [
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "sum_insured": "500000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "term_life",
+   "label": "Term life (Sunil)",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "8000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Essentials",
+   "monthly": "42000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Home loan EMI",
+   "monthly": "38000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o3",
+   "category": "education",
+   "label": "Education loan EMI",
+   "monthly": "27000",
+   "beneficiary_id": "m3",
+   "linked_liability_id": "l2"
+  },
+  {
+   "id": "o4",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "1300",
+   "beneficiary_id": null,
+   "linked_policy_id": "p2"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "10000",
+ "goals": []
+}
