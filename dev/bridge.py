@@ -5,6 +5,7 @@ import json
 from wb_calc import finance as F
 from wb_calc.model import ValidationError, parse_household
 from wb_calc.money import money
+from wb_calc.money_check import money_check
 from wb_calc.survival import family_survival, list_scenarios, snapshot, survival_matrix, versions
 
 
@@ -30,6 +31,8 @@ def call(name, payload):
             return _ok(family_survival(a["household"], a["scenarios"], int(a.get("horizon", 24))))
         if name == "matrix":
             return _ok(survival_matrix(a["household"], int(a.get("horizon", 24))))
+        if name == "money_check":
+            return _ok(money_check(a["household"]))
         if name == "tool":
             return _ok(tool(a["tool"], a["args"]))
         raise ValueError(f"unknown call {name}")
