@@ -33,7 +33,7 @@ You need Python 3.11 or later. Rust is optional and only needed for the cross-ch
 
 ```bash
 git clone https://github.com/mehtarachit/wealth-buddy-pilot && cd wealth-buddy-pilot
-bash scripts/dry_run.sh          # checks tools, sets up, runs all tests, starts the app (Windows: scripts\\dry_run.ps1)
+bash scripts/dry_run.sh          # checks tools, sets up, runs all tests, starts the app (Windows: scripts\dry_run.ps1)
 . .venv/bin/activate
 bash scripts/run.sh              # http://127.0.0.1:8000  -> app at /app/, API docs at /docs
 bash scripts/test_all.sh         # engine + API + Rust tests + Python-vs-Rust cross-check
