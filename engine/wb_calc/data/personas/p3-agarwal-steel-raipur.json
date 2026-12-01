@@ -63,7 +63,8 @@
     "gender": "female",
     "marital_status": "married",
     "education": "graduate",
-    "occupation": "homemaker"
+    "occupation": "homemaker",
+    "relation": "in_law"
    }
   },
   {
@@ -72,7 +73,10 @@
    "age": 1,
    "role": "dependant_minor",
    "is_adult": false,
-   "shares_data": true
+   "shares_data": true,
+   "profile": {
+    "relation": "grandchild"
+   }
   },
   {
    "id": "m6",

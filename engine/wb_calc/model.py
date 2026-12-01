@@ -519,6 +519,7 @@ def _validate_profile(v: _V, data: dict, member_ids: set) -> None:
         v.enum(mp.get("education"), EDUCATION, f"{p}.education")
         v.enum(mp.get("school_tier"), SCHOOL_TIERS, f"{p}.school_tier")
         v.enum(mp.get("lives"), LIVES, f"{p}.lives")
+        v.enum(mp.get("relation"), RELATIONSHIP_KINDS | {None}, f"{p}.relation")
     pr = data.get("profile")
     if pr is None:
         return
