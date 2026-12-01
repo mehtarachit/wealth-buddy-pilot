@@ -21,6 +21,7 @@
     <a href="#household" data-view="household">Household</a>
     <a href="#tools" data-view="tools">Planning tools</a>
     <a href="#about" data-view="about">About</a>
+    <a href="#feedback" data-view="feedback" class="fb-link">Give feedback</a>
   </nav>
   <span id="engine-state" class="engine" aria-live="polite">Engine loading</span>
 </header>
@@ -109,6 +110,7 @@
       <p class="who" id="mc-who">Money Check</p>
       <h1 id="mc-headline">Can this family save, and is its money spread well?</h1>
       <p class="sub" id="mc-sub">Fill in the form, or start from a persona. Results update as you type. Education only, not advice.</p>
+      <p class="fb-nudge">Tried it? <a href="#feedback">Tell us what worked and what didn't</a>.</p>
     </div>
     <div class="figs" id="mc-figs"></div>
   </div>
@@ -155,6 +157,45 @@
     <h1>The engine's calculators, one at a time</h1>
     <p class="sub">Each runs the same tested Python functions as the survival test. Inputs are examples; change them.</p></div></div>
   <div class="band-x tools" id="tools"></div>
+</section>
+
+<!-- ================= FEEDBACK ================= -->
+<section id="view-feedback" class="view" hidden>
+  <div class="band-x finding"><div class="finding-text"><p class="who">Feedback on the prototype</p>
+    <h1>What worked, what didn't, what to fix first</h1>
+    <p class="sub">Two minutes. Nothing is sent until you choose how to send it, and nothing is stored anywhere except this browser.</p></div></div>
+  <div class="band-x">
+    <form id="fb-form" class="panel fb" onsubmit="return false">
+      <div class="mc-grid">
+        <label>Your name (optional) <input name="name" autocomplete="name"></label>
+        <label>You are <select name="role"><option>Investor</option><option>Advisor or mentor</option><option>Potential customer</option><option>Financial planner</option><option>Other</option></select></label>
+      </div>
+      <fieldset class="fb-tried"><legend>What did you try?</legend>
+        <label class="chk"><input type="checkbox" name="tried" value="Survival test"> Survival test</label>
+        <label class="chk"><input type="checkbox" name="tried" value="Money Check with a persona"> Money Check with a persona</label>
+        <label class="chk"><input type="checkbox" name="tried" value="Money Check with my own details"> Money Check with my own details</label>
+        <label class="chk"><input type="checkbox" name="tried" value="Household editor"> Household editor</label>
+        <label class="chk"><input type="checkbox" name="tried" value="Planning tools"> Planning tools</label>
+      </fieldset>
+      <div class="fb-rates">
+        <fieldset><legend>Easy to use</legend><div class="rate" data-name="ease"></div></fieldset>
+        <fieldset><legend>Useful for a family</legend><div class="rate" data-name="useful"></div></fieldset>
+        <fieldset><legend>Trust in the numbers</legend><div class="rate" data-name="trust"></div></fieldset>
+      </div>
+      <label class="fb-q">What went well? <textarea name="well" rows="3"></textarea></label>
+      <label class="fb-q">What didn't go well? <textarea name="not_well" rows="3"></textarea></label>
+      <label class="fb-q">What should be improved first? <textarea name="improve" rows="3"></textarea></label>
+      <label class="fb-q">Would you pay for this, or invest in it? Why or why not? <textarea name="invest" rows="2"></textarea></label>
+      <div class="toolbar">
+        <a id="fb-wa" class="btn" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <a id="fb-mail" class="btn ghost">Send by email</a>
+        <button type="button" id="fb-copy" class="btn ghost">Copy text</button>
+        <button type="button" id="fb-dl" class="btn ghost">Download</button>
+        <span id="fb-status" class="status" aria-live="polite"></span>
+      </div>
+      <details><summary class="note">Preview the message</summary><pre id="fb-preview" class="fb-pre"></pre></details>
+    </form>
+  </div>
 </section>
 
 <!-- ================= ABOUT ================= -->
