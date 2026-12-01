@@ -29,7 +29,7 @@ same engine.
 
 **Step-by-step guide with a one-command dry run (Windows, macOS, Linux, VS Code, Codespaces): [docs/RUN_LOCALLY.md](docs/RUN_LOCALLY.md)**
 
-You need Python 3.11 or later. Rust is optional and only needed for the cross-check; install it from [rustup.rs](https://rustup.rs).
+You need Python 3.14 (recommended; CI tests on 3.14, and 3.11 or later works). Rust is optional and only needed for the cross-check; install it from [rustup.rs](https://rustup.rs).
 
 ```bash
 git clone https://github.com/mehtarachit/wealth-buddy-pilot && cd wealth-buddy-pilot

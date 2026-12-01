@@ -7,7 +7,7 @@ data. Nothing is sent anywhere.
 
 | Tool | Needed for | Get it |
 |---|---|---|
-| **Python 3.11 or newer** | Engine, API, app | [python.org/downloads](https://www.python.org/downloads/). On Windows, tick **"Add python.exe to PATH"** in the installer |
+| **Python 3.14** (recommended; 3.11+ works) | Engine, API, app | Windows cmd: `winget install --id Python.Python.3.14 -e`, or [python.org/downloads](https://www.python.org/downloads/) and tick **"Add python.exe to PATH"** |
 | **Git** | Downloading the code | [git-scm.com/downloads](https://git-scm.com/downloads) |
 | **VS Code** (recommended) | Editing, running and debugging | [code.visualstudio.com](https://code.visualstudio.com/) |
 | Rust (optional) | The independent Rust cross-check | [rustup.rs](https://rustup.rs). Everything else works without it |
@@ -15,7 +15,7 @@ data. Nothing is sent anywhere.
 To check your tools, open a terminal (on Windows, use PowerShell) and run:
 
 ```
-python --version      # Windows: py -3 --version     -> must show 3.11 or higher
+python --version      # Windows: py -3.14 --version  -> should show 3.14.x (3.11+ works)
 git --version
 ```
 

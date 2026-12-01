@@ -3,9 +3,12 @@
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 Write-Host "1/6 Checking tools"
-py -3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
-if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ is required: https://www.python.org/downloads/ (tick 'Add python.exe to PATH')" }
-py -3 --version
+$PyVer = "-3.14"
+cmd /c "py -3.14 -c exit >nul 2>nul"
+if ($LASTEXITCODE -ne 0) { $PyVer = "-3"; Write-Host "  Python 3.14 not found, using the newest Python 3 (3.14 recommended: winget install --id Python.Python.3.14 -e)" }
+py $PyVer -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
+if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ is required (3.14 recommended): winget install --id Python.Python.3.14 -e" }
+py $PyVer --version
 $HaveRust = [bool](Get-Command cargo -ErrorAction SilentlyContinue)
 if (-not $HaveRust) { Write-Host "  Rust not found: the Rust cross-check will be skipped (https://rustup.rs)" }
 Write-Host "2/6 Setting up (.venv, engine, API, web build)"
