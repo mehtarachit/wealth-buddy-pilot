@@ -5,6 +5,8 @@
   python -m wb_calc.cli run re02-rao-bengaluru ai_correction severe [--horizon 24] [--json]
   python -m wb_calc.cli matrix kulkarni-pune [--horizon 24]
   python -m wb_calc.cli run path/to/my-household.json unemployment extreme
+  python -m wb_calc.cli personas
+  python -m wb_calc.cli money-check p1-kapoor-south-mumbai [--json]
 """
 from __future__ import annotations
 
@@ -23,8 +25,11 @@ def load(ref: str) -> dict:
     p = Path(ref)
     if p.suffix == ".json" and p.exists():
         return json.loads(p.read_text(encoding="utf-8"))
-    f = resources.files("wb_calc").joinpath("data", "households", f"{ref}.json")
-    return json.loads(f.read_text(encoding="utf-8"))
+    for folder in ("households", "personas"):
+        f = resources.files("wb_calc").joinpath("data", folder, f"{ref}.json")
+        if f.is_file():
+            return json.loads(f.read_text(encoding="utf-8"))
+    raise SystemExit(f"unknown household {ref!r}: use an id from 'households' or 'personas', or a .json path")
 
 
 def main(argv=None):
@@ -37,12 +42,36 @@ def main(argv=None):
     r.add_argument("--horizon", type=int, default=24); r.add_argument("--json", action="store_true")
     m = sub.add_parser("matrix")
     m.add_argument("household"); m.add_argument("--horizon", type=int, default=24)
+    sub.add_parser("personas")
+    mc = sub.add_parser("money-check")
+    mc.add_argument("household"); mc.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
     if a.cmd == "households":
         idx = json.loads(resources.files("wb_calc").joinpath("data", "households", "index.json").read_text())
         for h in idx:
             print(f"{h['id']:<24} {h['label']} ({h['city']}): {h['shape']}")
+    elif a.cmd == "personas":
+        idx = json.loads(resources.files("wb_calc").joinpath("data", "personas", "index.json").read_text())
+        for h in idx:
+            print(f"{h['id']:<30} {h['label']}: {h['shape']}")
+    elif a.cmd == "money-check":
+        from .money_check import money_check
+        r = money_check(load(a.household))
+        if a.json:
+            print(json.dumps(r, indent=1, ensure_ascii=False))
+            return
+        print(f"{r['label']} | {r['headline']}")
+        L, R, Sv = r["liquidity"], r["risk"], r["savings"]
+        print(f"  Savings rate {Sv['rate_pct']}% of Rs {Sv['income']} a month (target {Sv['target_pct']}%)")
+        print(f"  Liquidity: {L['headline']} ({L['months_covered']} of {L['target_months']} months)")
+        print(f"  Risk: capacity {R['capacity_score']}, tolerance {R['tolerance_score']}, profile {R['profile_label']}")
+        print(f"  Bad year (1 in 20) on financial assets: Rs {r['diversification']['financial_risk']['bad_year_loss']}")
+        for p in r["pressures"]:
+            print(f"  [{p['level'].upper():5}] {p['title']}: {p['metric']}")
+        for f in r["diversification"]["flags"]:
+            print(f"  [{f['level'].upper():5}] {f['title']}")
+        print(f"  ({r['disclaimer']})")
     elif a.cmd == "scenarios":
         for s in list_scenarios():
             print(f"{s['template']:<22} {s['kind']:<11} {s['label']}")

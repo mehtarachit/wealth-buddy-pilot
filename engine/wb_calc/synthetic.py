@@ -28,7 +28,7 @@ def random_household(seed: int) -> dict:
     if parent:
         members.append({"id": "p1", "name": "Parent", "age": r.randint(62, 85), "is_adult": True,
                         "role": "care_recipient", "chronic_illness": r.random() < 0.3})
-    kinds = ["savings", "fd", "liquid_fund", "debt_fund", "gold_etf", "equity_fund", "stocks", "hybrid_fund", "epf", "ppf"]
+    kinds = ["savings", "fd", "liquid_fund", "debt_fund", "gold_etf", "equity_fund", "stocks", "hybrid_fund", "epf", "ppf", "crypto", "employer_stock", "land"]
     for j in range(r.randint(1, 6)):
         kind = r.choice(kinds)
         a = {"id": f"a{j + 1}", "owner_id": "m1", "kind": kind, "label": kind,
@@ -36,6 +36,10 @@ def random_household(seed: int) -> dict:
         if kind == "debt_fund" and n_kids and r.random() < 0.3:
             a["earmark"] = "education"
         if kind in ("equity_fund", "stocks") and r.random() < 0.3:
+            a["theme"] = "tech"
+        if kind == "crypto":
+            a["coin"] = r.choice(["BTC", "ETH", "DOGE"])
+        if kind == "employer_stock" and r.random() < 0.5:
             a["theme"] = "tech"
         assets.append(a)
     total_income = sum(int(i["monthly_net"]) for i in incomes)

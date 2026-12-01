@@ -306,7 +306,9 @@ def compile_plan(hh: Household, scenarios: list[dict], horizon: int) -> dict:
             if not c:
                 out.append(normal)
                 continue
-            if spec["tier"] == "T3":
+            if asset.kind == "crypto":
+                out.append(max(normal, D(spec["crash"]), c.get("equity", ZERO)))
+            elif spec["tier"] == "T3":
                 key = "tech_equity" if asset.theme == "tech" and "tech_equity" in c else "equity"
                 h = c.get(key, crash_default)
                 if asset.kind == "hybrid_fund":

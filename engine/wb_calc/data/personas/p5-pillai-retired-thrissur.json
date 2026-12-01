@@ -1,0 +1,204 @@
+{
+ "schema_version": "1.0",
+ "id": "p5-pillai-retired-thrissur",
+ "tenant_id": "tenant-p5-pillai-retired-thrissur",
+ "label": "Pillai family, retired (persona)",
+ "city": "Thrissur",
+ "shape": "Money Check persona: retirees, three generations of elders",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Retired central-government officer on pension, his wife, and his 96-year-old mother. Mostly deposits.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Gopal Pillai (demo)",
+   "age": 72,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "male",
+    "marital_status": "married",
+    "education": "postgraduate",
+    "occupation": "retired"
+   }
+  },
+  {
+   "id": "m2",
+   "name": "Radha Pillai (demo)",
+   "age": 68,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "female",
+    "marital_status": "married",
+    "occupation": "homemaker"
+   }
+  },
+  {
+   "id": "m3",
+   "name": "Janaki Amma (demo)",
+   "age": 96,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true,
+   "chronic_illness": true,
+   "profile": {
+    "marital_status": "widowed"
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "parent"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "pension",
+   "monthly_net": "65000",
+   "sector": "government",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m1",
+   "kind": "investment_income",
+   "monthly_net": "30000",
+   "sector": "finance",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings account",
+   "value": "600000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank F"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "Senior citizen deposits",
+   "value": "4200000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank F"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m2",
+   "kind": "fd",
+   "label": "Deposits",
+   "value": "1500000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank G"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "hybrid_fund",
+   "label": "Balanced fund",
+   "value": "800000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m2",
+   "kind": "gold_etf",
+   "label": "Gold",
+   "value": "700000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m1",
+   "kind": "real_estate",
+   "label": "Family home",
+   "value": "9000000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "CGHS and senior policy",
+   "insured": [
+    "m1",
+    "m2"
+   ],
+   "sum_insured": "1000000"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Senior policy",
+   "insured": [
+    "m3"
+   ],
+   "sum_insured": "300000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Household running costs",
+   "monthly": "40000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "healthcare_care",
+   "label": "Home nurse and medicines for mother",
+   "monthly": "28000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_premium",
+   "label": "Health premiums",
+   "monthly": "6000",
+   "beneficiary_id": null,
+   "linked_policy_id": "p1"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "8000",
+ "goals": [],
+ "profile": {
+  "city_tier": 3,
+  "home": "owned",
+  "primary_member_id": "m1",
+  "lifestyle": {
+   "social_events": "4000",
+   "travel": "4000"
+  },
+  "risk_answers": {
+   "fall_reaction": 1,
+   "experience": 3,
+   "goal": 1,
+   "horizon": 1,
+   "trade_off": 1,
+   "speculation": 1
+  }
+ }
+}

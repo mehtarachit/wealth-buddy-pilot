@@ -32,12 +32,17 @@ def bundle() -> dict:
 
 
 def precomputed() -> dict:
+    from wb_calc.money_check import money_check
     from wb_calc.survival import family_survival, list_scenarios, survival_matrix, versions
-    base = ROOT / "engine" / "wb_calc" / "data" / "households"
-    idx = json.loads((base / "index.json").read_text())
-    hhs = [json.loads((base / f"{h['id']}.json").read_text()) for h in idx]
+
+    def load(folder):
+        base = ROOT / "engine" / "wb_calc" / "data" / folder
+        idx = json.loads((base / "index.json").read_text())
+        return [json.loads((base / f"{h['id']}.json").read_text()) for h in idx]
+    hhs, personas = load("households"), load("personas")
     default = next(h for h in hhs if h["id"] == DEFAULT_HH)
-    return {"households": hhs, "scenarios": list_scenarios(), "versions": versions(),
+    return {"households": hhs, "personas": personas, "scenarios": list_scenarios(), "versions": versions(),
+            "money_checks": {h["id"]: money_check(h) for h in personas + hhs},
             "default": {"household_id": DEFAULT_HH, "scenarios": DEFAULT_SCEN, "horizon": 24,
                         "run": family_survival(default, DEFAULT_SCEN, 24),
                         "matrix": survival_matrix(default, 24)}}

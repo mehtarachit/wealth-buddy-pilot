@@ -43,6 +43,7 @@ async function bootEngine() {
     st.textContent = "Engine ready: wb_calc running in your browser";
     st.classList.add("ready");
     await refresh(true);
+    if (MC.hh) mcRun(true);
   } catch (e) {
     st.textContent = "Engine could not start here, showing a precomputed result (" + e.message + ")";
   }
@@ -59,9 +60,11 @@ const allHH = () => [...Object.values(S.demo), ...Object.values(S.my)];
 const getHH = (id) => S.my[id] || S.demo[id];
 function fillHHSelect() {
   const sel = $("hh-select");
-  const demo = Object.values(S.demo).map((h) => `<option value="${esc(h.id)}">${esc(h.label)}, ${esc(h.city)}</option>`).join("");
+  const isPersona = (h) => (S.pre.personas || []).some((p) => p.id === h.id);
+  const demo = Object.values(S.demo).filter((h) => !isPersona(h)).map((h) => `<option value="${esc(h.id)}">${esc(h.label)}, ${esc(h.city)}</option>`).join("");
+  const per = Object.values(S.demo).filter(isPersona).map((h) => `<option value="${esc(h.id)}">${esc(h.label)}, ${esc(h.city)}</option>`).join("");
   const mine = Object.values(S.my).map((h) => `<option value="${esc(h.id)}">${esc(h.label)}</option>`).join("");
-  sel.innerHTML = `<optgroup label="Demo families">${demo}</optgroup>` + (mine ? `<optgroup label="My households (this browser)">${mine}</optgroup>` : "");
+  sel.innerHTML = `<optgroup label="Demo families">${demo}</optgroup><optgroup label="Money Check personas">${per}</optgroup>` + (mine ? `<optgroup label="My households (this browser)">${mine}</optgroup>` : "");
   sel.value = S.hhId;
 }
 function fillScenarios() {
@@ -253,7 +256,7 @@ function errorList(e) {
 /* ---------------- household editor ---------------- */
 const KIND = {
   income: ["salary", "business", "gig", "pension", "rental", "investment_income", "other"],
-  asset: ["savings", "current", "fd", "liquid_fund", "debt_fund", "arbitrage_fund", "gold_etf", "equity_fund", "stocks", "hybrid_fund", "epf", "ppf", "nps", "real_estate", "ulip", "other_locked"],
+  asset: ["savings", "current", "fd", "liquid_fund", "debt_fund", "arbitrage_fund", "gold_etf", "equity_fund", "stocks", "hybrid_fund", "epf", "ppf", "nps", "real_estate", "ulip", "other_locked", "crypto", "employer_stock", "land"],
   obligation: ["basic_living", "housing", "education", "healthcare_care", "healthcare_premium", "term_life_premium", "debt_service", "other"],
   policy: ["health", "super_top_up", "term_life", "group_term_life", "personal_accident", "critical_illness"],
   earmark: ["", "education", "retirement", "emergency"]};
@@ -353,7 +356,7 @@ const M1 = [["M1-01", "Coverage: 9 shocks, 4 life events, built-in compounds at 
   ["M1-09", "Reproducibility", "Met: byte-identical replay"],
   ["M1-10", "Consent and security", "Partly: Incomplete verdict, tenant isolation, hashed keys and audit chain; no Postgres RLS, no encryption at rest and no penetration test yet"],
   ["M1-11", "No UI or LLM dependency", "Met: wb_calc imports no network or LLM module (CI check)"],
-  ["M1-12", "Independent verification", "Met for the simulator: the Rust verifier agrees on 1,612 runs, including 1,000 random households"],
+  ["M1-12", "Independent verification", "Met for the simulator and the Money Check risk maths: the Rust verifier agrees on 1,867 runs and 2,034 risk calculations, including 1,000 random households"],
   ["M1-13", "Performance", "Met: a household's full matrix of 51 runs takes about 0.1 s in CPython"]];
 const DEC = [["D-01", "Education-only: no product recommendations"], ["D-02", "No account aggregator; data is entered by hand or imported as JSON"],
   ["D-03", "Insurance shown as cover maths only, with no products named"], ["D-04", "13 of the 14 charter scenarios plus GMP compounds; old-age care in Phase 2"],
@@ -364,20 +367,351 @@ const DEC = [["D-01", "Education-only: no product recommendations"], ["D-02", "N
 function renderAbout() {
   $("about").innerHTML = `<div class="panel"><h2>Milestone 1 status</h2><div class="scroll"><table><thead><tr><th>Criterion</th><th>Pilot status</th></tr></thead><tbody>${M1.map(([id, c, s]) => `<tr><td><b>${id}</b> ${esc(c)}</td><td>${esc(s)}</td></tr>`).join("")}</tbody></table></div></div>
   <div class="panel"><h2>Provisional choices (not approved decisions)</h2><p class="note">Where the pilot needed an open decision, it used the blueprint's recommended default. Rachit has not approved any of these.</p><ul class="plain">${DEC.map(([id, t]) => `<li><b>${id}</b> ${esc(t)}</li>`).join("")}</ul>
-  <h2 style="margin-top:16px">How it fits together</h2><ul class="plain"><li><b>wb_calc</b> (Python, Decimal only): one schema, the household dependency model, a scenario compiler and the monthly simulator.</li><li><b>wb-verify</b> (Rust): an independent simulator that CI compares against wb_calc to ±₹1.</li><li><b>API</b> (FastAPI): tenant isolation, hashed API keys, idempotency and a hash-chained audit log.</li><li><b>This app</b>: runs wb_calc in your browser with Pyodide, so household data stays on your device.</li></ul></div>`;
+  <h2 style="margin-top:16px">How it fits together</h2><ul class="plain"><li><b>wb_calc</b> (Python, Decimal only): one schema, the household dependency model, a scenario compiler and the monthly simulator.</li><li><b>Money Check</b> (Python, same schema): liquidity, diversification including crypto, risk capacity and tolerance, savings pressures and life stages.</li><li><b>wb-verify</b> (Rust): an independent simulator and portfolio-risk check that CI compares against wb_calc to ±₹1.</li><li><b>API</b> (FastAPI): tenant isolation, hashed API keys, idempotency and a hash-chained audit log.</li><li><b>This app</b>: runs wb_calc in your browser with Pyodide, so household data stays on your device.</li></ul></div>`;
+}
+
+/* ---------------- Money Check ---------------- */
+const MC = {hh: null, src: "", result: null, timer: 0, edited: false};
+const OCC = [["", "Not working / not set"], ["central_govt", "Central government"], ["state_govt", "State government"], ["defence", "Defence services"],
+  ["psu_maharatna", "PSU: Maharatna"], ["psu_navratna", "PSU: Navratna"], ["psu_miniratna", "PSU: Miniratna"], ["psu_other", "Other PSU or PSU bank"],
+  ["top_global", "Top global firm (FAANG/MAANG, MBB, Big 4, IB, asset manager, trading)"], ["mnc_large", "Large MNC"], ["indian_large", "Large Indian company"],
+  ["sme", "Small or mid-size company"], ["startup", "Startup"], ["own_business", "Own business"], ["professional_practice", "Own practice (doctor, CA, lawyer)"],
+  ["gig", "Gig or contract"], ["farmer", "Farming"], ["retired", "Retired"], ["homemaker", "Homemaker"], ["student", "Student"], ["unemployed", "Between jobs"]];
+const REL = ["self", "spouse", "child", "parent", "sibling", "in_law", "grandparent", "grandchild", "other"];
+const GEN = [["", "Prefer not to say"], ["female", "Female"], ["male", "Male"], ["other", "Other"]];
+const MAR = [["", "Not set"], ["single", "Single"], ["married", "Married"], ["divorced", "Divorced"], ["widowed", "Widowed"], ["separated", "Separated"]];
+const EDU = [["", "Not set"], ["none", "No formal schooling"], ["school", "School (10th or 12th)"], ["graduate", "Graduate"], ["postgraduate", "Postgraduate"], ["professional", "Professional (CA, MBBS, LLB, MBA)"], ["doctorate", "Doctorate"]];
+const SCHOOL = [["", "Not in school"], ["government", "Government school"], ["private_budget", "Budget private"], ["private_mid", "Mid private"], ["private_premium", "Premium private"], ["international", "International (IB, IGCSE)"]];
+const LIVES = [["with_household", "With us"], ["hometown", "In the hometown"], ["elsewhere", "Elsewhere"]];
+const HOME = [["", "Not set"], ["owned", "Own home, no loan"], ["owned_with_loan", "Own home with a loan"], ["rented", "Rented"], ["family_home", "Family home"], ["employer_provided", "Employer housing"]];
+const ASSET_LABEL = {savings: "Savings account", current: "Current account", fd: "Fixed deposit", liquid_fund: "Liquid fund", debt_fund: "Debt fund", arbitrage_fund: "Arbitrage fund",
+  gold_etf: "Gold", equity_fund: "Equity mutual fund", stocks: "Direct stocks", hybrid_fund: "Hybrid fund", epf: "EPF", ppf: "PPF", nps: "NPS", real_estate: "Home or property",
+  ulip: "ULIP", other_locked: "Other locked savings", crypto: "Crypto", employer_stock: "Employer stock (RSU, ESOP)", land: "Land (incl. hometown)"};
+const INCOME_LABEL = {salary: "Salary", business: "Business", gig: "Gig or freelance", pension: "Pension", rental: "Rent received", investment_income: "Interest and dividends", other: "Other (e.g. farm income)"};
+const OBL_LABEL = {basic_living: "Food, bills, transport", housing: "Rent or home EMI", education: "School or college fees", healthcare_care: "Care and medicines",
+  healthcare_premium: "Health insurance premium", term_life_premium: "Term insurance premium", debt_service: "Other loan EMI", other: "Other"};
+const LOAN_LABEL = {home_loan: "Home loan", education_loan: "Education loan", personal_loan: "Personal loan", vehicle_loan: "Vehicle loan", credit_card: "Credit card EMI", business_loan: "Business loan", gold_loan: "Gold loan", other: "Other loan"};
+const POL_LABEL = {health: "Health", super_top_up: "Super top-up", term_life: "Term life", group_term_life: "Employer group term", personal_accident: "Personal accident", critical_illness: "Critical illness"};
+const LIFE = [["dining_out", "Eating out and food delivery"], ["travel", "Holidays and travel"], ["shopping", "Clothes, shopping, luxury"], ["gadgets", "Phones and gadgets"],
+  ["social_events", "Weddings, festivals, gifts"], ["domestic_help", "Domestic help, driver"], ["vehicles", "Car running costs"], ["clubs", "Clubs and memberships"],
+  ["subscriptions", "Subscriptions and apps"], ["other", "Everything else"]];
+const RISK_Q = [
+  ["fall_reaction", "Your investments fall 30% in a year. You would", ["Sell everything", "Sell some", "Wait and watch", "Hold and keep investing", "Invest more"]],
+  ["experience", "Your investing experience", ["None", "Deposits and gold only", "Mutual funds for a few years", "Equity through at least one crash", "10+ years incl. direct stocks"]],
+  ["goal", "What matters most for this money", ["Never lose any of it", "Beat inflation safely", "Steady growth", "High growth", "Maximum growth"]],
+  ["horizon", "When will you need most of it", ["Within a year", "1 to 3 years", "3 to 7 years", "7 to 15 years", "More than 15 years"]],
+  ["trade_off", "Pick a year: best case / worst case", ["+8% / 0%", "+12% / -8%", "+18% / -18%", "+25% / -30%", "+40% / -50%"]],
+  ["speculation", "Crypto and other speculative bets", ["Avoid completely", "Curious, no money in", "A tiny slice", "A small slice I could lose", "Comfortable with large bets"]]];
+const BAND = {conservative: "Conservative", moderately_conservative: "Moderately conservative", balanced: "Balanced", growth: "Growth", aggressive: "Aggressive"};
+const LIQ = {strong: "Strong", building: "Building", thin: "Thin", critical: "Critical"};
+
+const primaryId = (h) => (h.profile && h.profile.primary_member_id) || (h.members[0] && h.members[0].id);
+const mp = (m) => (m.profile = m.profile || {});
+function relOf(h, m) {
+  const pid = primaryId(h);
+  if (m.id === pid) return "self";
+  if (m.profile && m.profile.relation) return m.profile.relation;
+  const inv = {child: "parent", parent: "child", grandparent: "grandchild", grandchild: "grandparent"};
+  for (const r of h.relationships || []) {
+    if (r.from === m.id && r.to === pid) return r.kind;
+    if (r.from === pid && r.to === m.id) return inv[r.kind] || r.kind;
+  }
+  return "other";
+}
+function setRel(h, m, kind) {
+  const pid = primaryId(h);
+  h.relationships = (h.relationships || []).filter((r) => !((r.from === m.id && r.to === pid) || (r.from === pid && r.to === m.id)));
+  if (kind !== "self" && kind !== "other") h.relationships.push({from: m.id, to: pid, kind});
+  mp(m).relation = kind;
+}
+const optList = (list, v) => list.map(([k, l]) => `<option value="${esc(k)}"${String(v ?? "") === k ? " selected" : ""}>${esc(l)}</option>`).join("");
+const optMap = (map, v) => optList(Object.entries(map), v);
+const memOpts = (h, v, blank) => (blank ? `<option value="">${esc(blank)}</option>` : "") + h.members.map((m) => `<option value="${esc(m.id)}"${m.id === v ? " selected" : ""}>${esc(m.name)}</option>`).join("");
+const pctIn = (v) => v == null || v === "" ? "" : String(Math.round(Number(v) * 1000) / 10);
+
+function mcSources() {
+  const per = (S.pre.personas || []).map((h) => `<option value="${esc(h.id)}">${esc(h.label)}</option>`).join("");
+  const demo = (S.pre.households || []).map((h) => `<option value="${esc(h.id)}">${esc(h.label)}</option>`).join("");
+  const mine = Object.values(S.my).map((h) => `<option value="${esc(h.id)}">${esc(h.label)}</option>`).join("");
+  $("mc-start").innerHTML = `<optgroup label="Personas">${per}</optgroup><optgroup label="Demo families">${demo}</optgroup>` +
+    (mine ? `<optgroup label="My households (this browser)">${mine}</optgroup>` : "") + `<optgroup label="Start fresh"><option value="__blank">Blank: just me</option></optgroup>`;
+  $("mc-start").value = MC.src;
+}
+function blankHH() {
+  return {schema_version: "1.0", id: "my-" + Date.now().toString(36), tenant_id: "tenant-local", label: "My family", city: "", shape: "Entered in Money Check",
+    as_of: (S.pre.households[0] || {}).as_of || "2026-12", currency: "INR", demo: false, notes: "",
+    members: [{id: "m1", name: "Me", age: 30, role: "owner", is_adult: true, shares_data: true, profile: {}}], relationships: [],
+    income_sources: [{id: "i1", member_id: "m1", kind: "salary", monthly_net: "50000", variable_share: "0", provenance: "user_entered"}],
+    assets: [{id: "a1", owner_id: "m1", kind: "savings", label: "Savings account", value: "100000", provenance: "user_entered"}],
+    liabilities: [], policies: [], obligations: [{id: "o1", category: "basic_living", label: "Food, bills, transport", monthly: "25000"}],
+    dependencies: [], discretionary_monthly: "0", goals: [], profile: {city_tier: 2, primary_member_id: "m1", lifestyle: {}, risk_answers: {}}};
+}
+function mcLoad(id) {
+  MC.src = id; MC.edited = false; MC.keepOpen = false;
+  const src = id === "__blank" ? blankHH() : (S.my[id] || (S.pre.personas || []).find((h) => h.id === id) || S.demo[id]);
+  MC.hh = structuredClone(src);
+  MC.hh.profile = MC.hh.profile || {primary_member_id: MC.hh.members[0].id};
+  MC.hh.profile.lifestyle = MC.hh.profile.lifestyle || {};
+  MC.hh.profile.risk_answers = MC.hh.profile.risk_answers || {};
+  store.set("wb.mc", {src: id});
+  mcForm(); mcRun(true);
+}
+
+/* --- form --- */
+function mcForm() {
+  const h = MC.hh, p = h.profile, life = p.lifestyle;
+  const kidsTier = (m) => m.age < 25;
+  const sec = (title, note, body, open) => `<details class="mc-sec"${open ? " open" : ""}><summary><h2>${esc(title)}</h2>${note ? `<span class="note">${esc(note)}</span>` : ""}</summary><div class="mc-body">${body}</div></details>`;
+  const inp = (path, val, cls = "", type = "text", extra = "") => `<input data-p="${path}" data-type="${type}" class="${cls}" value="${esc(val ?? "")}" ${type === "money" || type === "int" || type === "pct" ? 'inputmode="decimal"' : ""} ${extra}>`;
+  const sel = (path, opts, type = "enum") => `<select data-p="${path}" data-type="${type}">${opts}</select>`;
+  const rm = (t, i) => `<button type="button" class="btn small ghost" data-mc-del="${t}" data-i="${i}" aria-label="Remove">✕</button>`;
+  const add = (t, label) => `<button type="button" class="btn small ghost" data-mc-add="${t}">+ ${esc(label)}</button>`;
+
+  const people = `<div class="scroll"><table class="mc-t"><thead><tr><th>Name</th><th>Age</th><th>Relation</th><th>Work</th><th>Employer</th><th>School</th><th>Lives</th><th>Gender</th><th>Marital status</th><th>Education</th><th></th></tr></thead><tbody>` +
+    h.members.map((m, i) => { const q = m.profile || {}; return `<tr>
+      <td>${inp(`members.${i}.name`, m.name)}</td><td>${inp(`members.${i}.age`, m.age, "num age", "int")}</td>
+      <td>${relOf(h, m) === "self" ? "<b>Main earner</b>" : sel(`members.${i}.@rel`, optList(REL.filter((r) => r !== "self").map((r) => [r, r.replace("_", " ")]), relOf(h, m)), "rel")}</td>
+      <td>${sel(`members.${i}.profile.occupation`, optList(OCC, q.occupation))}</td>
+      <td>${inp(`members.${i}.profile.employer`, q.employer, "", "text", 'list="employers" placeholder="optional"')}</td>
+      <td>${kidsTier(m) ? sel(`members.${i}.profile.school_tier`, optList(SCHOOL, q.school_tier)) : ""}</td>
+      <td>${sel(`members.${i}.profile.lives`, optList(LIVES, q.lives || "with_household"))}</td>
+      <td>${m.age >= 18 ? sel(`members.${i}.profile.gender`, optList(GEN, q.gender)) : ""}</td>
+      <td>${m.age >= 18 ? sel(`members.${i}.profile.marital_status`, optList(MAR, q.marital_status)) : ""}</td>
+      <td>${m.age >= 16 ? sel(`members.${i}.profile.education`, optList(EDU, q.education)) : ""}</td>
+      <td>${i ? rm("members", i) : ""}</td></tr>`; }).join("") + `</tbody></table></div>${add("members", "Add a family member")}
+      <p class="note">Ages 0 to 100+. Gender, marital status and education are kept for context and never change any score.</p>`;
+
+  const place = `<div class="mc-grid">
+    <label>City ${inp("city", h.city)}</label>
+    <label>City tier ${sel("profile.city_tier", optList([["1", "Tier 1 (metro)"], ["2", "Tier 2"], ["3", "Tier 3"], ["4", "Tier 4, town or village"]], String(p.city_tier ?? 2)), "int")}</label>
+    <label>Area or locality ${inp("profile.locality", p.locality, "", "text", 'placeholder="e.g. Nariman Point"')}</label>
+    <label class="chk"><input type="checkbox" data-p="profile.premium_locality" data-type="bool" ${p.premium_locality ? "checked" : ""}> Premium, high-cost locality</label>
+    <label>Home ${sel("profile.home", optList(HOME, p.home))}</label></div>`;
+
+  const income = `<div class="scroll"><table class="mc-t"><thead><tr><th>Who</th><th>Kind</th><th>Monthly take-home ₹</th><th>Variable or bonus %</th><th>Sector</th><th></th></tr></thead><tbody>` +
+    h.income_sources.map((s, i) => `<tr><td>${sel(`income_sources.${i}.member_id`, memOpts(h, s.member_id))}</td><td>${sel(`income_sources.${i}.kind`, optMap(INCOME_LABEL, s.kind))}</td>
+      <td>${inp(`income_sources.${i}.monthly_net`, s.monthly_net, "num", "money")}</td><td>${inp(`income_sources.${i}.variable_share`, pctIn(s.variable_share), "num", "pct")}</td>
+      <td>${inp(`income_sources.${i}.sector`, s.sector, "", "text", 'placeholder="e.g. tech, finance"')}</td><td>${rm("income_sources", i)}</td></tr>`).join("") +
+    `</tbody></table></div>${add("income_sources", "Add an income")}<p class="note">Add every source: rent, interest, farm income from hometown land, a side business.</p>`;
+
+  const b = p.business;
+  const biz = `<label class="chk"><input type="checkbox" data-p="profile.@business" data-type="bool" ${b ? "checked" : ""}> The family runs a business</label>` + (b ? `<div class="mc-grid">
+    <label>Owner ${sel("profile.business.member_id", memOpts(h, b.member_id))}</label>
+    <label>Sector ${inp("profile.business.sector", b.sector)}</label><label>Main product ${inp("profile.business.product", b.product)}</label>
+    <label>Yearly turnover ₹ ${inp("profile.business.annual_turnover", b.annual_turnover, "num", "money")}</label>
+    <label>Volume sold, metric tonnes a year ${inp("profile.business.volume_mt_per_year", b.volume_mt_per_year, "num", "money")}</label>
+    <label>Net margin % ${inp("profile.business.net_margin", pctIn(b.net_margin), "num", "pct")}</label>
+    <label class="chk"><input type="checkbox" data-p="profile.business.personal_guarantee" data-type="bool" ${b.personal_guarantee ? "checked" : ""}> Personal guarantee on business loans</label></div>` : "");
+
+  const ess = h.obligations.map((o, i) => o.linked_liability_id ? "" : `<tr><td>${inp(`obligations.${i}.label`, o.label)}</td><td>${sel(`obligations.${i}.category`, optMap(OBL_LABEL, o.category))}</td>
+      <td>${inp(`obligations.${i}.monthly`, o.monthly, "num", "money")}</td><td>${sel(`obligations.${i}.beneficiary_id`, memOpts(h, o.beneficiary_id, "Whole family"))}</td><td>${rm("obligations", i)}</td></tr>`).join("");
+  const spend = `<h3>Must-pay costs each month</h3><div class="scroll"><table class="mc-t"><thead><tr><th>What</th><th>Type</th><th>Monthly ₹</th><th>For</th><th></th></tr></thead><tbody>${ess}</tbody></table></div>${add("obligations", "Add a cost")}
+    <p class="note">Loan EMIs come from the Loans section. For yearly school fees, divide by 12.</p>
+    <h3>Lifestyle each month</h3><div class="mc-grid">${LIFE.map(([k, l]) => `<label>${esc(l)} ₹ ${inp(`profile.lifestyle.${k}`, life[k], "num", "money")}</label>`).join("")}</div>
+    <label class="chk"><input type="checkbox" data-p="profile.credit_card_revolving" data-type="bool" ${p.credit_card_revolving ? "checked" : ""}> I don't always pay the full credit card bill</label>`;
+
+  const assets = `<div class="scroll"><table class="mc-t"><thead><tr><th>What</th><th>Type</th><th>Coin</th><th>Units × price ₹</th><th>Value ₹</th><th>Owner</th><th>Set aside for</th><th></th></tr></thead><tbody>` +
+    h.assets.map((a, i) => `<tr><td>${inp(`assets.${i}.label`, a.label)}</td><td>${sel(`assets.${i}.kind`, optMap(ASSET_LABEL, a.kind), "kind")}</td>
+      <td>${a.kind === "crypto" ? sel(`assets.${i}.coin`, optList([["BTC", "Bitcoin"], ["ETH", "Ethereum"], ["DOGE", "Dogecoin"], ["other", "Other"]], a.coin)) : a.kind === "land" ? `<label class="chk small"><input type="checkbox" data-p="assets.${i}.co_owned" data-type="bool" ${a.co_owned ? "checked" : ""}> shared</label>` : ""}</td>
+      <td>${a.kind === "crypto" ? `<span class="units">${inp(`assets.${i}.units`, a.units, "num", "money", 'placeholder="units"')}×${inp(`assets.${i}.unit_price`, a.unit_price, "num", "money", 'placeholder="₹ price"')}</span>` : ""}</td>
+      <td>${inp(`assets.${i}.value`, a.value, "num", "money")}</td><td>${sel(`assets.${i}.owner_id`, memOpts(h, a.owner_id))}</td>
+      <td>${sel(`assets.${i}.earmark`, optList([["", "Nothing"], ["emergency", "Emergencies"], ["education", "Education"], ["retirement", "Retirement"]], a.earmark || ""))}</td><td>${rm("assets", i)}</td></tr>`).join("") +
+    `</tbody></table></div>${add("assets", "Add savings or property")}<p class="note">Crypto: enter units and today's price, or just the value. Prices are not fetched; nothing leaves your browser.</p>`;
+
+  const loans = `<div class="scroll"><table class="mc-t"><thead><tr><th>Loan</th><th>Type</th><th>EMI ₹</th><th>Still owed ₹</th><th>Borrower</th><th>Paid by the business</th><th></th></tr></thead><tbody>` +
+    h.liabilities.map((l, i) => `<tr><td>${inp(`liabilities.${i}.label`, l.label)}</td><td>${sel(`liabilities.${i}.kind`, optMap(LOAN_LABEL, l.kind))}</td>
+      <td>${inp(`liabilities.${i}.emi`, l.emi, "num", "money")}</td><td>${inp(`liabilities.${i}.outstanding`, l.outstanding, "num", "money")}</td>
+      <td>${sel(`liabilities.${i}.@borrower`, memOpts(h, (l.parties[0] || {}).member_id), "borrower")}</td>
+      <td><input type="checkbox" data-p="liabilities.${i}.paid_by_business" data-type="bool" ${l.paid_by_business ? "checked" : ""}></td><td>${rm("liabilities", i)}</td></tr>`).join("") +
+    `</tbody></table></div>${add("liabilities", "Add a loan")}`;
+
+  const cover = `<div class="scroll"><table class="mc-t"><thead><tr><th>Cover</th><th>Type</th><th>Sum insured ₹</th><th>Covers</th><th>From employer</th><th></th></tr></thead><tbody>` +
+    h.policies.map((q, i) => `<tr><td>${inp(`policies.${i}.label`, q.label)}</td><td>${sel(`policies.${i}.kind`, optMap(POL_LABEL, q.kind))}</td>
+      <td>${inp(`policies.${i}.sum_insured`, q.sum_insured, "num", "money")}</td>
+      <td>${sel(`policies.${i}.@insured`, memOpts(h, q.insured.length === 1 ? q.insured[0] : "", "Whole family"), "insured")}</td>
+      <td><input type="checkbox" data-p="policies.${i}.@employer" data-type="bool" ${q.employer_income_source_id ? "checked" : ""}></td><td>${rm("policies", i)}</td></tr>`).join("") +
+    `</tbody></table></div>${add("policies", "Add cover")}`;
+
+  const ra = p.risk_answers;
+  const risk = RISK_Q.map(([k, q, opts]) => `<fieldset class="mc-q"><legend>${esc(q)}</legend>${opts.map((o, j) => `<label><input type="radio" name="rq-${k}" data-p="profile.risk_answers.${k}" data-type="answer" value="${j + 1}" ${ra[k] === j + 1 ? "checked" : ""}> ${esc(o)}</label>`).join("")}</fieldset>`).join("");
+
+  const prevOpen = MC.keepOpen ? [...$("mc-form").querySelectorAll(":scope > details")].map((d) => d.open) : null;
+  $("mc-form").innerHTML = sec("1. Family", `${h.members.length} people`, people, true) + sec("2. Where you live", "", place, true) +
+    sec("3. Income", "", income, true) + sec("4. Business", "optional", biz, !!b) + sec("5. Spending", "", spend, false) +
+    sec("6. Savings, investments, crypto, property", "", assets, false) + sec("7. Loans", "", loans, false) + sec("8. Insurance", "", cover, false) +
+    sec("9. Your comfort with risk", "six questions", `<div class="mc-qs">${risk}</div>`, false);
+  if (prevOpen) $("mc-form").querySelectorAll(":scope > details").forEach((d, i) => { if (prevOpen[i] !== undefined) d.open = prevOpen[i]; });
+  MC.keepOpen = true;
+  $("mc-who").textContent = "Money Check · " + h.label;
+}
+
+function mcSet(el) {
+  const h = MC.hh, path = el.dataset.p.split("."), type = el.dataset.type;
+  let v = type === "bool" ? el.checked : el.value.trim();
+  let structural = false;
+  const last = path[path.length - 1];
+  let obj = h;
+  for (const k of path.slice(0, -1)) obj = obj[k] ?? (obj[k] = {});
+  if (last === "@rel") { setRel(h, obj, v); structural = true; }
+  else if (last === "@business") { h.profile.business = v ? {member_id: primaryId(h), sector: "", product: "", annual_turnover: "0", personal_guarantee: false} : undefined; structural = true; }
+  else if (last === "@borrower") { obj.parties = [{member_id: v, role: "borrower"}]; }
+  else if (last === "@insured") { obj.insured = v ? [v] : h.members.filter((m) => !m.external).map((m) => m.id); }
+  else if (last === "@employer") { const s = h.income_sources.find((x) => x.kind === "salary"); if (v && s) { obj.employer_income_source_id = s.id; obj.end_condition = "employment_end"; } else { delete obj.employer_income_source_id; delete obj.end_condition; } }
+  else {
+    if (type === "int") v = v === "" ? 0 : parseInt(v, 10) || 0;
+    if (type === "money") v = v.replace(/[,₹\s]/g, "");
+    if (type === "pct") v = v === "" ? "0" : String(Math.max(0, Math.min(100, Number(v) || 0)) / 100);
+    if (type === "answer") v = parseInt(v, 10);
+    if (type === "enum" && v === "") { delete obj[last]; v = undefined; }
+    if (path[0] === "profile" && path[1] === "lifestyle" && v === "") { delete obj[last]; v = undefined; }
+    if (v !== undefined) obj[last] = v;
+    if (type === "kind") { structural = true; obj.label = ASSET_LABEL[v] || obj.label; if (v === "crypto" && !obj.coin) obj.coin = "BTC"; if (v !== "crypto") { delete obj.coin; delete obj.units; delete obj.unit_price; } }
+    if (path[0] === "members" && last === "age") { obj.is_adult = v >= 18; if (v >= 18 && obj.role === "dependant_minor") obj.role = "member"; if (v < 18 && obj.role === "member") obj.role = "dependant_minor"; structural = true; }
+    if (path[0] === "assets" && (last === "units" || last === "unit_price") && obj.units && obj.unit_price) {
+      obj.value = String(Math.round(Number(obj.units) * Number(obj.unit_price) * 100) / 100); structural = true; }
+  }
+  mcDerive(h);
+  MC.edited = true;
+  if (structural) mcForm();
+  mcRun();
+}
+function mcDerive(h) {
+  const life = h.profile.lifestyle || {};
+  const sum = Object.values(life).reduce((a, x) => a + (Number(x) || 0), 0);
+  if (Object.keys(life).length) h.discretionary_monthly = String(sum);
+  // every loan carries its EMI as exactly one linked cost (one schema rule)
+  for (const l of h.liabilities) {
+    if (l.paid_by_business) { h.obligations = h.obligations.filter((o) => o.linked_liability_id !== l.id); continue; }
+    let o = h.obligations.find((x) => x.linked_liability_id === l.id);
+    if (!o) { o = {id: nid(h.obligations, "o"), linked_liability_id: l.id}; h.obligations.push(o); }
+    o.category = l.kind === "home_loan" ? "housing" : "debt_service"; o.label = l.label + " EMI"; o.monthly = l.emi || "0";
+    if (l.kind === "home_loan") l.secures_primary_home = true;
+  }
+  h.obligations = h.obligations.filter((o) => !o.linked_liability_id || h.liabilities.some((l) => l.id === o.linked_liability_id));
+}
+function mcAdd(t) {
+  const h = MC.hh, pid = primaryId(h);
+  if (t === "members") { const id = nid(h.members, "m"); h.members.push({id, name: "New member", age: 10, role: "dependant_minor", is_adult: false, shares_data: true, profile: {relation: "child"}}); setRel(h, h.members.at(-1), "child"); }
+  if (t === "income_sources") h.income_sources.push({id: nid(h.income_sources, "i"), member_id: pid, kind: "salary", monthly_net: "0", variable_share: "0", provenance: "user_entered"});
+  if (t === "assets") h.assets.push({id: nid(h.assets, "a"), owner_id: pid, kind: "savings", label: "Savings account", value: "0", provenance: "user_entered"});
+  if (t === "obligations") h.obligations.push({id: nid(h.obligations, "o"), category: "basic_living", label: "New cost", monthly: "0"});
+  if (t === "liabilities") h.liabilities.push({id: nid(h.liabilities, "l"), kind: "personal_loan", label: "Personal loan", emi: "0", outstanding: "0", parties: [{member_id: pid, role: "borrower"}], secures_primary_home: false, paid_by_business: false});
+  if (t === "policies") h.policies.push({id: nid(h.policies, "p"), kind: "health", label: "Health cover", insured: h.members.filter((m) => !m.external).map((m) => m.id), sum_insured: "500000"});
+}
+function mcDel(t, i) {
+  const h = MC.hh, gone = h[t][i];
+  h[t].splice(i, 1);
+  if (t === "members") {
+    const id = gone.id;
+    h.relationships = h.relationships.filter((r) => r.from !== id && r.to !== id);
+    h.dependencies = (h.dependencies || []).filter((d) => d.provider_id !== id && d.dependant_id !== id);
+    h.income_sources = h.income_sources.filter((s) => s.member_id !== id);
+    h.assets.forEach((a) => { if (a.owner_id === id) a.owner_id = primaryId(h); });
+    h.obligations.forEach((o) => { if (o.beneficiary_id === id) o.beneficiary_id = null; if (o.funders) o.funders = o.funders.filter((f) => f.payer_id !== id); });
+    h.policies.forEach((q) => { q.insured = q.insured.filter((x) => x !== id); });
+    h.policies = h.policies.filter((q) => q.insured.length);
+    h.liabilities.forEach((l) => { l.parties = l.parties.filter((x) => x.member_id !== id); if (!l.parties.length) l.parties = [{member_id: primaryId(h), role: "borrower"}]; });
+    if (h.profile.business && h.profile.business.member_id === id) h.profile.business.member_id = primaryId(h);
+  }
+  if (t === "income_sources") h.policies.forEach((q) => { if (q.employer_income_source_id === gone.id) { delete q.employer_income_source_id; delete q.end_condition; } });
+}
+
+/* --- run and results --- */
+function mcRun(now) {
+  clearTimeout(MC.timer);
+  MC.timer = setTimeout(() => {
+    const st = $("mc-status");
+    if (!S.bridge) {
+      const pre = !MC.edited && S.pre.money_checks && S.pre.money_checks[MC.src];
+      if (pre) { MC.result = pre; mcResults(); st.textContent = "Precomputed result (engine still loading)"; st.classList.remove("err"); }
+      else { st.textContent = "The engine is still loading. Results appear when it is ready."; }
+      return;
+    }
+    try { MC.result = call("money_check", {household: MC.hh}); st.textContent = "Up to date"; st.classList.remove("err"); mcResults(); }
+    catch (e) { st.textContent = "Check the form: " + (e.errors ? e.errors.map((x) => x.path + " " + (x.message || x.code)).join("; ") : e.message); st.classList.add("err"); }
+  }, now ? 0 : 250);
+}
+const lvl = (l) => `<span class="pill lv-${esc(l)}">${l === "high" ? "Act now" : "Watch"}</span>`;
+const bar = (pct, cls = "") => `<span class="hbar ${cls}"><i style="width:${Math.max(0, Math.min(100, Number(pct) || 0))}%"></i></span>`;
+function mcResults() {
+  const r = MC.result; if (!r) return;
+  const L = r.liquidity, D = r.diversification, R = r.risk, Sv = r.savings;
+  $("mc-headline").textContent = r.top_issues.length ? "Biggest issue: " + r.top_issues[0].toLowerCase() : "No urgent money pressures found";
+  $("mc-sub").textContent = r.headline + ". " + r.disclaimer;
+  $("mc-figs").innerHTML = [fig(BAND[R.profile], "risk profile (lower of capacity and comfort)", true),
+    fig((L.months_covered ?? "∞") + " / " + L.target_months + " mo", "emergency money vs target"),
+    fig(D.score + " / 100", "diversification score"), fig((Sv.rate_pct ?? "–") + "%", "of take-home pay saved (target " + Sv.target_pct + "%)")].join("");
+
+  const press = r.pressures.length ? r.pressures.map((p) => `<li class="press">${lvl(p.level)}<div><b>${esc(p.title)}</b> <span class="metric">${esc(p.metric)}</span><p>${esc(p.detail)}</p><p class="helps"><b>What usually helps:</b> ${esc(p.what_helps)}</p></div></li>`).join("")
+    : `<li class="press"><div><b>Nothing urgent.</b><p>Spending, loans and family costs look in proportion to income.</p></div></li>`;
+  const classes = Object.values(D.classes).map((c) => `<tr><td>${esc(c.label)}</td><td class="n">${inr(c.value)}</td><td class="n">${esc(c.share)}%</td><td class="barcell">${bar(c.share)}</td></tr>`).join("");
+  const flags = D.flags.length ? `<ul class="flags">${D.flags.map((f) => `<li>${lvl(f.level)} <b>${esc(f.title)}.</b> ${esc(f.detail)}</li>`).join("")}</ul>` : `<p class="note">No concentration warnings.</p>`;
+  const cap = R.capacity_parts.map((x) => `<tr><td>${esc(x.factor)}</td><td class="n">${esc(x.points)} / ${esc(x.max)}</td><td class="barcell">${bar(100 * x.points / x.max)}</td></tr>`).join("");
+  const alloc = r.allocation.rows.map((x) => `<tr><td>${esc({equity: "Equity", fixed_income: "Fixed income and cash", gold: "Gold", crypto: "Crypto"}[x.class])}</td><td class="n">${esc(x.now_pct)}%</td><td class="n">${esc(x.band_low)} to ${esc(x.band_high)}%</td>
+    <td class="barcell"><span class="band"><i class="rng" style="left:${x.band_low}%;width:${x.band_high - x.band_low}%"></i><i class="now ${x.position}" style="left:${Math.min(100, x.now_pct)}%"></i></span></td><td>${x.position === "within" ? "Within" : x.position === "above" ? "Above" : "Below"}</td></tr>`).join("");
+  const crypto = r.crypto ? `<div class="panel"><h2>Crypto</h2><p>${inr(r.crypto.total)} in crypto, ${esc(r.crypto.share_of_financial_pct)}% of financial assets. In a crash like 2022 it could lose about <b>${inr(r.crypto.loss_in_crash)}</b> (${esc(r.crypto.crash_assumption_pct)}% assumed).</p>
+    <table><thead><tr><th>Coin</th><th class="n">Value</th><th class="n">Typical yearly swing</th></tr></thead><tbody>${r.crypto.holdings.map((x) => `<tr><td>${esc(x.label)} (${esc(x.coin)})</td><td class="n">${inr(x.value)}</td><td class="n">±${esc(x.assumed_yearly_swing_pct)}%</td></tr>`).join("")}</tbody></table><p class="note">${esc(r.crypto.note)}</p></div>` : "";
+  const B = r.business;
+  const biz = B ? `<div class="panel"><h2>Business</h2><dl class="kv"><dt>Product</dt><dd>${esc(B.product || B.sector || "")}</dd><dt>Turnover</dt><dd>${inr(B.annual_turnover)} a year</dd>
+    ${B.volume_mt_per_year ? `<dt>Volume</dt><dd>${nf.format(B.volume_mt_per_year)} tonnes a year</dd><dt>Realisation</dt><dd>${inr(B.realisation_per_mt)} per tonne</dd>` : ""}
+    ${B.net_margin_pct ? `<dt>Net margin</dt><dd>${esc(B.net_margin_pct)}%, about ${inr(B.annual_profit)} a year</dd>` : ""}<dt>Personal guarantee</dt><dd>${B.personal_guarantee ? "Yes: family assets back the business" : "No"}</dd></dl></div>` : "";
+  const prot = `<table><thead><tr><th>Earner</th><th class="n">Life cover needed</th><th class="n">Has</th><th class="n">Covered</th></tr></thead><tbody>${r.protection.life.map((x) => `<tr><td>${esc(x.member)}${x.employer_cover_only ? " (employer cover only)" : ""}</td><td class="n">${inr(x.life_cover_need)}</td><td class="n">${inr(x.life_cover_has)}</td><td class="n">${x.covered_share == null ? "–" : esc(x.covered_share) + "%"}</td></tr>`).join("")}</tbody></table>
+    <p>Health cover ${inr(r.protection.health_cover)} for the family; a common benchmark for a Tier ${r.protection.city_tier} city is ${inr(r.protection.health_target)}.</p>`;
+  const stages = `<ul class="stages">${r.life_stages.map((x) => `<li><b>${esc(x.member)}</b>, ${x.age}: ${esc(x.stage)}${x.occupation ? ` · ${esc(x.occupation)}` : ""}<br><span class="note">${esc(x.focus)}</span></li>`).join("")}</ul>`;
+
+  $("mc-results").innerHTML = `
+    <div class="panel"><h2>Why the money doesn't stay</h2><p class="note">Income ${inr(Sv.income)} a month. Must-pay costs ${inr(Sv.essentials)}, lifestyle ${inr(Sv.lifestyle)}, left over ${inr(Sv.surplus)}.</p><ul class="pressures">${press}</ul></div>
+    <div class="panel"><h2>Liquidity: ${esc(LIQ[L.level])}</h2><p>${esc(L.headline)}.</p><dl class="kv"><dt>Easy to reach now</dt><dd>${inr(L.liquid_now)}</dd><dt>Must-pay costs a month</dt><dd>${inr(L.monthly_essentials)}</dd>
+      <dt>Emergency fund target</dt><dd>${inr(L.target_amount)} (${L.target_months} months)${Number(L.gap) > 0 ? `, short by ${inr(L.gap)}` : ""}</dd><dt>Shares, funds, crypto at crash prices</dt><dd>${inr(L.market_assets_at_crash_prices)}</dd><dt>Locked or slow to sell</dt><dd>${inr(L.illiquid)} (retirement, property, land)</dd></dl>
+      ${L.target_reasons.length ? `<p class="note">Target is longer because of: ${esc(L.target_reasons.map((x) => x.reason).join(", "))}.</p>` : ""}</div>
+    <div class="panel"><h2>Diversification: ${esc(D.score)} out of 100</h2><p>In a 1-in-20 bad year, financial assets could fall by about <b>${inr(D.financial_risk.bad_year_loss)}</b> (yearly swing ±${(D.financial_risk.volatility * 100).toFixed(1)}%).</p>
+      <div class="scroll"><table><thead><tr><th>What the family owns</th><th class="n">Value</th><th class="n">Share</th><th></th></tr></thead><tbody>${classes}</tbody></table></div>${flags}
+      <p class="note">Net worth ${inr(r.net_worth)} after ${inr(r.loans_outstanding)} of loans. Risk maths checked independently in Rust.</p></div>
+    <div class="panel"><h2>Risk profile: ${esc(BAND[R.profile])}</h2><p>${esc(R.why)}</p><dl class="kv"><dt>What your finances can carry</dt><dd>${esc(BAND[R.capacity_band])} (${esc(R.capacity_score)} / 100)</dd>
+      <dt>What you are comfortable with</dt><dd>${R.tolerance_band ? `${esc(BAND[R.tolerance_band])} (${esc(R.tolerance_score)} / 100, ${Object.keys(MC.hh.profile.risk_answers || {}).length} of 6 answered)` : "Answer section 9"}</dd></dl>
+      <div class="scroll"><table>${cap}</table></div><p class="note">${esc(R.not_used)}</p></div>
+    <div class="panel"><h2>Your mix against a ${esc(BAND[R.profile]).toLowerCase()} range</h2><div class="scroll"><table><thead><tr><th>Type</th><th class="n">Now</th><th class="n">Typical range</th><th></th><th></th></tr></thead><tbody>${alloc}</tbody></table></div><p class="note">${esc(r.allocation.note)}</p></div>
+    ${crypto}${biz}
+    <div class="panel"><h2>Protection</h2>${prot}</div>
+    <div class="panel"><h2>Every age in the family</h2>${stages}</div>`;
+}
+function renderMoney() {
+  if (!MC.hh) { const saved = store.get("wb.mc", {}); mcSources(); const first = (S.pre.personas || [])[0]; mcLoad(saved.src && (S.my[saved.src] || S.demo[saved.src] || (S.pre.personas || []).some((p) => p.id === saved.src) || saved.src === "__blank") ? saved.src : first ? first.id : S.hhId); }
+  mcSources(); mcRun(true);
+}
+function wireMoney() {
+  $("mc-start").addEventListener("change", (e) => mcLoad(e.target.value));
+  const f = $("mc-form");
+  f.addEventListener("change", (e) => { if (e.target.dataset.p) mcSet(e.target); });
+  f.addEventListener("input", (e) => { const t = e.target; if (t.dataset.p && t.tagName === "INPUT" && t.type !== "checkbox" && t.type !== "radio" && !["units", "unit_price"].includes(t.dataset.p.split(".").pop())) { clearTimeout(MC.inputT); MC.inputT = setTimeout(() => mcSet(t), 400); } });
+  f.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-mc-add]"), d = e.target.closest("[data-mc-del]");
+    if (!a && !d) return;
+    if (a) mcAdd(a.dataset.mcAdd); else mcDel(d.dataset.mcDel, +d.dataset.i);
+    mcDerive(MC.hh); MC.edited = true; mcForm(); mcRun();
+  });
+  const saveMine = () => {
+    const h = structuredClone(MC.hh);
+    if (S.demo[h.id] || (S.pre.personas || []).some((p) => p.id === h.id)) { h.id = "my-" + h.id + "-" + Date.now().toString(36); h.label = h.label.replace(/ \((demo|persona)\)$/, "") + " (my copy)"; }
+    h.tenant_id = "tenant-local"; h.demo = false; S.my[h.id] = h; persist(); MC.hh = structuredClone(h); MC.src = h.id; fillHHSelect(); mcSources(); return h.id;
+  };
+  $("mc-save").addEventListener("click", () => { saveMine(); $("mc-status").textContent = "Saved in this browser as one of your households"; });
+  $("mc-survival").addEventListener("click", () => { const id = saveMine(); S.hhId = id; S.matrixKey = ""; fillHHSelect(); location.hash = "test"; refresh(true); });
 }
 
 /* ---------------- views and events ---------------- */
 function show(view) {
-  S.view = ["test", "household", "tools", "about"].includes(view) ? view : "test";
+  S.view = ["test", "money", "household", "tools", "about"].includes(view) ? view : "test";
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "view-" + S.view; });
   document.querySelectorAll(".top nav a").forEach((a) => { if (a.dataset.view === S.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (S.view === "household") renderHousehold();
   if (S.view === "tools") renderTools();
+  if (S.view === "money") renderMoney();
   if (S.view === "about") renderAbout();
   if (S.view === "test") render();
 }
 function wire() {
+  wireMoney();
   $("hh-select").addEventListener("change", (e) => { S.hhId = e.target.value; S.matrixKey = ""; refresh(); if (S.view === "household") renderHousehold(); });
   $("scen-select").addEventListener("change", (e) => { S.scen = e.target.value; refresh(); });
   $("case-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.kase = b.dataset.case; refresh(); } });
@@ -428,6 +762,7 @@ async function start() {
     S.pre = await (await fetch("precomputed.json")).json();
   } catch (e) { $("headline").textContent = "Could not load the app data (precomputed.json). Run scripts/build_web.py."; return; }
   S.pre.households.forEach((h) => { S.demo[h.id] = h; });
+  (S.pre.personas || []).forEach((h) => { S.demo[h.id] = h; });
   S.my = store.get("wb.my", {});
   S.scenarios = S.pre.scenarios;
   const ui = store.get("wb.ui", {});

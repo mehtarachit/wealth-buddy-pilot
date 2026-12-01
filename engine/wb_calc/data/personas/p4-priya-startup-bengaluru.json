@@ -1,0 +1,226 @@
+{
+ "schema_version": "1.0",
+ "id": "p4-priya-startup-bengaluru",
+ "tenant_id": "tenant-p4-priya-startup-bengaluru",
+ "label": "Priya, startup engineer (persona)",
+ "city": "Bengaluru",
+ "shape": "Money Check persona: young, crypto heavy, no cover",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Single, 26, at a funded startup. A third of her savings is in crypto. Sends money home every month.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Priya Sharma (demo)",
+   "age": 26,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "female",
+    "marital_status": "single",
+    "education": "graduate",
+    "occupation": "startup"
+   }
+  },
+  {
+   "id": "m2",
+   "name": "Ramesh Sharma (demo)",
+   "age": 58,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "lives": "hometown",
+    "occupation": "farmer"
+   }
+  },
+  {
+   "id": "m3",
+   "name": "Geeta Sharma (demo)",
+   "age": 54,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "lives": "hometown",
+    "occupation": "homemaker"
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m2",
+   "to": "m1",
+   "kind": "parent"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "parent"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "120000",
+   "sector": "tech",
+   "variable_share": "0.10",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings account",
+   "value": "150000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank E"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Index fund SIP",
+   "value": "350000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "employer_stock",
+   "label": "Startup ESOPs (paper value)",
+   "value": "400000",
+   "provenance": "demo_synthetic",
+   "theme": "tech"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "crypto",
+   "label": "Bitcoin",
+   "value": "200000",
+   "provenance": "demo_synthetic",
+   "coin": "BTC"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "crypto",
+   "label": "Ethereum",
+   "value": "150000",
+   "provenance": "demo_synthetic",
+   "coin": "ETH"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m1",
+   "kind": "crypto",
+   "label": "Dogecoin",
+   "value": "100000",
+   "provenance": "demo_synthetic",
+   "coin": "DOGE"
+  },
+  {
+   "id": "a7",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "180000",
+   "provenance": "demo_synthetic",
+   "earmark": "retirement"
+  },
+  {
+   "id": "a8",
+   "owner_id": "m2",
+   "kind": "land",
+   "label": "Family farmland (Rajasthan)",
+   "value": "2500000",
+   "provenance": "demo_synthetic",
+   "co_owned": true
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "personal_loan",
+   "label": "Personal loan (laptop and bike)",
+   "emi": "9000",
+   "outstanding": "150000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    }
+   ],
+   "secures_primary_home": false,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Employer group health",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "300000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Rent share, food, commute",
+   "monthly": "38000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "basic_living",
+   "label": "Money sent to parents",
+   "monthly": "20000",
+   "beneficiary_id": "m2"
+  },
+  {
+   "id": "o3",
+   "category": "debt_service",
+   "label": "Personal loan EMI",
+   "monthly": "9000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "35000",
+ "goals": [],
+ "profile": {
+  "city_tier": 1,
+  "home": "rented",
+  "primary_member_id": "m1",
+  "credit_card_revolving": true,
+  "lifestyle": {
+   "dining_out": "12000",
+   "travel": "8000",
+   "gadgets": "6000",
+   "subscriptions": "3000",
+   "shopping": "6000"
+  },
+  "risk_answers": {
+   "fall_reaction": 5,
+   "experience": 2,
+   "goal": 5,
+   "horizon": 5,
+   "trade_off": 5,
+   "speculation": 5
+  }
+ }
+}

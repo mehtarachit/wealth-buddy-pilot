@@ -98,3 +98,8 @@ conditional inflow, household structure).
 - The T2 "capped" share of core runway is not applied.
 - Personal accident and critical-illness payouts are not modelled yet.
 - Old-age care (scenario 14) is Phase 2.
+
+
+## Money Check
+
+The Money Check (liquidity, diversification, risk profile, savings pressures, protection and life stages) reads the same household schema and assumption set. Its formulas are in [MONEY_CHECK.md](MONEY_CHECK.md).

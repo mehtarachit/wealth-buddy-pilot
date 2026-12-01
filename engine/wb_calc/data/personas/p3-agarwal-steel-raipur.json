@@ -1,0 +1,319 @@
+{
+ "schema_version": "1.0",
+ "id": "p3-agarwal-steel-raipur",
+ "tenant_id": "tenant-p3-agarwal-steel-raipur",
+ "label": "Agarwal family, steel trading business (persona)",
+ "city": "Raipur",
+ "shape": "Money Check persona: business owner, wealth tied to the business",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Family steel trading firm: about 6,000 tonnes a year. Personal guarantee on the working-capital loan. Three generations at home, including a one-year-old.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Rakesh Agarwal (demo)",
+   "age": 47,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "male",
+    "marital_status": "married",
+    "education": "graduate",
+    "occupation": "own_business"
+   }
+  },
+  {
+   "id": "m2",
+   "name": "Sunita Agarwal (demo)",
+   "age": 44,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "female",
+    "marital_status": "married",
+    "education": "graduate",
+    "occupation": "homemaker"
+   }
+  },
+  {
+   "id": "m3",
+   "name": "Nikhil Agarwal (demo)",
+   "age": 24,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "male",
+    "marital_status": "married",
+    "education": "postgraduate",
+    "occupation": "own_business"
+   }
+  },
+  {
+   "id": "m4",
+   "name": "Pooja Agarwal (demo)",
+   "age": 23,
+   "role": "member",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "female",
+    "marital_status": "married",
+    "education": "graduate",
+    "occupation": "homemaker"
+   }
+  },
+  {
+   "id": "m5",
+   "name": "Vihaan Agarwal (demo)",
+   "age": 1,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true
+  },
+  {
+   "id": "m6",
+   "name": "Kamla Devi Agarwal (demo)",
+   "age": 78,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true,
+   "chronic_illness": true,
+   "profile": {
+    "marital_status": "widowed"
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  },
+  {
+   "from": "m3",
+   "to": "m4",
+   "kind": "spouse"
+  },
+  {
+   "from": "m5",
+   "to": "m3",
+   "kind": "child"
+  },
+  {
+   "from": "m6",
+   "to": "m1",
+   "kind": "parent"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "business",
+   "monthly_net": "350000",
+   "sector": "metals",
+   "variable_share": "0.50",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m3",
+   "kind": "business",
+   "monthly_net": "80000",
+   "sector": "metals",
+   "variable_share": "0.50",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i3",
+   "member_id": "m1",
+   "kind": "rental",
+   "monthly_net": "45000",
+   "sector": "real_estate",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "current",
+   "label": "Current account",
+   "value": "1500000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank D"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "Fixed deposits",
+   "value": "2500000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank D"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "stocks",
+   "label": "Direct stocks",
+   "value": "3000000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m2",
+   "kind": "gold_etf",
+   "label": "Gold (jewellery value, for planning only)",
+   "value": "4000000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "real_estate",
+   "label": "Family home",
+   "value": "15000000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m1",
+   "kind": "real_estate",
+   "label": "Shop let out",
+   "value": "8000000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a7",
+   "owner_id": "m6",
+   "kind": "land",
+   "label": "Agricultural land in the village",
+   "value": "6000000",
+   "provenance": "demo_synthetic",
+   "co_owned": true
+  },
+  {
+   "id": "a8",
+   "owner_id": "m3",
+   "kind": "crypto",
+   "label": "Dogecoin",
+   "value": "250000",
+   "provenance": "demo_synthetic",
+   "coin": "DOGE"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "business_loan",
+   "label": "Working-capital limit (personal guarantee)",
+   "emi": "180000",
+   "outstanding": "15000000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "guarantor"
+    }
+   ],
+   "secures_primary_home": false,
+   "paid_by_business": true
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "health",
+   "label": "Family floater",
+   "insured": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5"
+   ],
+   "sum_insured": "1000000"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Senior citizen policy",
+   "insured": [
+    "m6"
+   ],
+   "sum_insured": "500000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Household running costs",
+   "monthly": "120000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "healthcare_care",
+   "label": "Mother's treatment and care",
+   "monthly": "25000",
+   "beneficiary_id": "m6"
+  },
+  {
+   "id": "o3",
+   "category": "healthcare_premium",
+   "label": "Health premiums",
+   "monthly": "9000",
+   "beneficiary_id": null,
+   "linked_policy_id": "p1"
+  },
+  {
+   "id": "o4",
+   "category": "basic_living",
+   "label": "Baby's needs",
+   "monthly": "15000",
+   "beneficiary_id": "m5"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "90000",
+ "goals": [],
+ "profile": {
+  "city_tier": 2,
+  "home": "owned",
+  "primary_member_id": "m1",
+  "lifestyle": {
+   "social_events": "35000",
+   "travel": "20000",
+   "vehicles": "20000",
+   "shopping": "15000"
+  },
+  "business": {
+   "member_id": "m1",
+   "sector": "Steel trading",
+   "product": "TMT bars and structural steel",
+   "annual_turnover": "300000000",
+   "volume_mt_per_year": "6000",
+   "net_margin": "0.025",
+   "personal_guarantee": true
+  },
+  "risk_answers": {
+   "fall_reaction": 3,
+   "experience": 3,
+   "goal": 3,
+   "horizon": 3,
+   "trade_off": 3,
+   "speculation": 3
+  }
+ }
+}

@@ -1,0 +1,280 @@
+{
+ "schema_version": "1.0",
+ "id": "p2-nair-ntpc-tier2",
+ "tenant_id": "tenant-p2-nair-ntpc-tier2",
+ "label": "Nair family, PSU engineer (persona)",
+ "city": "Bhopal",
+ "shape": "Money Check persona: very stable income, conservative saver",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Maharatna PSU engineer and a state-government teacher. Own home, EPF, PPF, gold and deposits.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Suresh Nair (demo)",
+   "age": 48,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "male",
+    "marital_status": "married",
+    "education": "graduate",
+    "occupation": "psu_maharatna",
+    "employer": "NTPC"
+   }
+  },
+  {
+   "id": "m2",
+   "name": "Latha Nair (demo)",
+   "age": 45,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "female",
+    "marital_status": "married",
+    "education": "postgraduate",
+    "occupation": "state_govt"
+   }
+  },
+  {
+   "id": "m3",
+   "name": "Arjun Nair (demo)",
+   "age": 17,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true,
+   "profile": {
+    "school_tier": "private_mid"
+   }
+  },
+  {
+   "id": "m4",
+   "name": "Devika Nair (demo)",
+   "age": 13,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true,
+   "profile": {
+    "school_tier": "private_mid"
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  },
+  {
+   "from": "m4",
+   "to": "m1",
+   "kind": "child"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "155000",
+   "sector": "energy",
+   "variable_share": "0.05",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "70000",
+   "sector": "education",
+   "variable_share": "0",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings account",
+   "value": "400000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank C"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m1",
+   "kind": "fd",
+   "label": "Fixed deposits",
+   "value": "1800000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank C"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "4200000",
+   "provenance": "demo_synthetic",
+   "earmark": "retirement"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m2",
+   "kind": "ppf",
+   "label": "PPF",
+   "value": "1500000",
+   "provenance": "demo_synthetic",
+   "earmark": "retirement"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m2",
+   "kind": "gold_etf",
+   "label": "Gold",
+   "value": "900000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity mutual fund SIP",
+   "value": "600000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a7",
+   "owner_id": "m1",
+   "kind": "debt_fund",
+   "label": "Arjun's college fund",
+   "value": "1200000",
+   "provenance": "demo_synthetic",
+   "earmark": "education"
+  },
+  {
+   "id": "a8",
+   "owner_id": "m1",
+   "kind": "real_estate",
+   "label": "Own flat",
+   "value": "6500000",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "home_loan",
+   "label": "Home loan",
+   "emi": "22000",
+   "outstanding": "900000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    }
+   ],
+   "secures_primary_home": true,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "group_term_life",
+   "label": "Employer group term",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "5000000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Employer medical scheme",
+   "insured": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "sum_insured": "1000000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p3",
+   "kind": "term_life",
+   "label": "Term life",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "10000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Household running costs",
+   "monthly": "70000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Home loan EMI",
+   "monthly": "22000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o3",
+   "category": "education",
+   "label": "School fees and coaching",
+   "monthly": "18000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o4",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "2000",
+   "beneficiary_id": null,
+   "linked_policy_id": "p3"
+  }
+ ],
+ "dependencies": [],
+ "discretionary_monthly": "20000",
+ "goals": [],
+ "profile": {
+  "city_tier": 2,
+  "home": "owned_with_loan",
+  "primary_member_id": "m1",
+  "lifestyle": {
+   "dining_out": "5000",
+   "travel": "6000",
+   "shopping": "6000",
+   "social_events": "3000"
+  },
+  "risk_answers": {
+   "fall_reaction": 2,
+   "experience": 2,
+   "goal": 2,
+   "horizon": 3,
+   "trade_off": 2,
+   "speculation": 1
+  }
+ }
+}

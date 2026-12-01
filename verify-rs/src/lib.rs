@@ -6,4 +6,5 @@
 //! It was written from the rules in docs/ENGINE.md, not translated line by line.
 
 pub mod finance;
+pub mod portfolio;
 pub mod sim;

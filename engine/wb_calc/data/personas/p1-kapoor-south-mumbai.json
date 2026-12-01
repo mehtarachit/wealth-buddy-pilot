@@ -1,0 +1,352 @@
+{
+ "schema_version": "1.0",
+ "id": "p1-kapoor-south-mumbai",
+ "tenant_id": "tenant-p1-kapoor-south-mumbai",
+ "label": "Kapoor family, Nariman Point (persona)",
+ "city": "Mumbai",
+ "shape": "Money Check persona: high income, high status costs",
+ "as_of": "2026-12",
+ "currency": "INR",
+ "demo": true,
+ "notes": "Two senior careers at top global firms, rented flat in South Bombay, two children at an international school. Big income, thin savings.",
+ "members": [
+  {
+   "id": "m1",
+   "name": "Rohan Kapoor (demo)",
+   "age": 41,
+   "role": "owner",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "male",
+    "marital_status": "married",
+    "education": "postgraduate",
+    "occupation": "top_global",
+    "employer": "Goldman Sachs"
+   }
+  },
+  {
+   "id": "m2",
+   "name": "Meera Kapoor (demo)",
+   "age": 39,
+   "role": "co_manager",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "gender": "female",
+    "marital_status": "married",
+    "education": "postgraduate",
+    "occupation": "top_global",
+    "employer": "McKinsey & Company"
+   }
+  },
+  {
+   "id": "m3",
+   "name": "Aarav Kapoor (demo)",
+   "age": 10,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true,
+   "profile": {
+    "school_tier": "international"
+   }
+  },
+  {
+   "id": "m4",
+   "name": "Kiara Kapoor (demo)",
+   "age": 6,
+   "role": "dependant_minor",
+   "is_adult": false,
+   "shares_data": true,
+   "profile": {
+    "school_tier": "international"
+   }
+  },
+  {
+   "id": "m5",
+   "name": "Sudha Kapoor (demo)",
+   "age": 70,
+   "role": "care_recipient",
+   "is_adult": true,
+   "shares_data": true,
+   "profile": {
+    "lives": "hometown",
+    "marital_status": "widowed"
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "kind": "spouse"
+  },
+  {
+   "from": "m3",
+   "to": "m1",
+   "kind": "child"
+  },
+  {
+   "from": "m4",
+   "to": "m1",
+   "kind": "child"
+  },
+  {
+   "from": "m5",
+   "to": "m1",
+   "kind": "parent"
+  }
+ ],
+ "income_sources": [
+  {
+   "id": "i1",
+   "member_id": "m1",
+   "kind": "salary",
+   "monthly_net": "650000",
+   "sector": "finance",
+   "variable_share": "0.40",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "i2",
+   "member_id": "m2",
+   "kind": "salary",
+   "monthly_net": "380000",
+   "sector": "consulting",
+   "variable_share": "0.25",
+   "provenance": "demo_synthetic"
+  }
+ ],
+ "assets": [
+  {
+   "id": "a1",
+   "owner_id": "m1",
+   "kind": "savings",
+   "label": "Savings account",
+   "value": "900000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank A"
+  },
+  {
+   "id": "a2",
+   "owner_id": "m2",
+   "kind": "fd",
+   "label": "Fixed deposit",
+   "value": "1500000",
+   "provenance": "demo_synthetic",
+   "bank": "Demo Bank B"
+  },
+  {
+   "id": "a3",
+   "owner_id": "m1",
+   "kind": "equity_fund",
+   "label": "Equity mutual funds",
+   "value": "4500000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a4",
+   "owner_id": "m1",
+   "kind": "employer_stock",
+   "label": "Employer RSUs (vested)",
+   "value": "8000000",
+   "provenance": "demo_synthetic"
+  },
+  {
+   "id": "a5",
+   "owner_id": "m1",
+   "kind": "stocks",
+   "label": "Direct stocks",
+   "value": "2500000",
+   "provenance": "demo_synthetic",
+   "theme": "tech"
+  },
+  {
+   "id": "a6",
+   "owner_id": "m1",
+   "kind": "epf",
+   "label": "EPF",
+   "value": "3200000",
+   "provenance": "demo_synthetic",
+   "earmark": "retirement"
+  },
+  {
+   "id": "a7",
+   "owner_id": "m1",
+   "kind": "crypto",
+   "label": "Bitcoin",
+   "value": "1200000",
+   "provenance": "demo_synthetic",
+   "coin": "BTC"
+  },
+  {
+   "id": "a8",
+   "owner_id": "m1",
+   "kind": "crypto",
+   "label": "Ethereum",
+   "value": "600000",
+   "provenance": "demo_synthetic",
+   "coin": "ETH"
+  },
+  {
+   "id": "a9",
+   "owner_id": "m2",
+   "kind": "crypto",
+   "label": "Dogecoin",
+   "value": "300000",
+   "provenance": "demo_synthetic",
+   "coin": "DOGE"
+  },
+  {
+   "id": "a10",
+   "owner_id": "m5",
+   "kind": "land",
+   "label": "Ancestral land near Lucknow",
+   "value": "12000000",
+   "provenance": "demo_synthetic",
+   "co_owned": true
+  }
+ ],
+ "liabilities": [
+  {
+   "id": "l1",
+   "kind": "vehicle_loan",
+   "label": "Car loan (2 cars)",
+   "emi": "95000",
+   "outstanding": "2600000",
+   "parties": [
+    {
+     "member_id": "m1",
+     "role": "borrower"
+    }
+   ],
+   "secures_primary_home": false,
+   "paid_by_business": false
+  }
+ ],
+ "policies": [
+  {
+   "id": "p1",
+   "kind": "group_term_life",
+   "label": "Employer group term",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "15000000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p2",
+   "kind": "health",
+   "label": "Employer group health",
+   "insured": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "sum_insured": "1000000",
+   "employer_income_source_id": "i1",
+   "end_condition": "employment_end"
+  },
+  {
+   "id": "p3",
+   "kind": "term_life",
+   "label": "Term life",
+   "insured": [
+    "m1"
+   ],
+   "sum_insured": "30000000"
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o1",
+   "category": "basic_living",
+   "label": "Food, utilities, transport",
+   "monthly": "180000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o2",
+   "category": "housing",
+   "label": "Rent, Nariman Point",
+   "monthly": "350000",
+   "beneficiary_id": null
+  },
+  {
+   "id": "o3",
+   "category": "education",
+   "label": "International school fees (two children)",
+   "monthly": "170000",
+   "beneficiary_id": "m3"
+  },
+  {
+   "id": "o4",
+   "category": "debt_service",
+   "label": "Car loan EMI",
+   "monthly": "95000",
+   "beneficiary_id": null,
+   "linked_liability_id": "l1"
+  },
+  {
+   "id": "o5",
+   "category": "basic_living",
+   "label": "Support for mother in Lucknow",
+   "monthly": "40000",
+   "beneficiary_id": "m5"
+  },
+  {
+   "id": "o6",
+   "category": "term_life_premium",
+   "label": "Term premium",
+   "monthly": "4500",
+   "beneficiary_id": null,
+   "linked_policy_id": "p3"
+  }
+ ],
+ "dependencies": [
+  {
+   "provider_id": "m1",
+   "dependant_id": "m3",
+   "kind": "education",
+   "share": "1",
+   "until_rule": null
+  },
+  {
+   "provider_id": "m1",
+   "dependant_id": "m5",
+   "kind": "income",
+   "share": "1",
+   "until_rule": null
+  }
+ ],
+ "discretionary_monthly": "260000",
+ "goals": [],
+ "profile": {
+  "city_tier": 1,
+  "locality": "Nariman Point, South Bombay",
+  "premium_locality": true,
+  "home": "rented",
+  "primary_member_id": "m1",
+  "credit_card_revolving": false,
+  "lifestyle": {
+   "dining_out": "60000",
+   "travel": "70000",
+   "shopping": "45000",
+   "clubs": "25000",
+   "domestic_help": "35000",
+   "gadgets": "10000",
+   "social_events": "15000"
+  },
+  "risk_answers": {
+   "fall_reaction": 4,
+   "experience": 4,
+   "goal": 5,
+   "horizon": 4,
+   "trade_off": 5,
+   "speculation": 5
+  }
+ }
+}

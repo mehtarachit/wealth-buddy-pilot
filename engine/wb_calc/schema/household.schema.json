@@ -84,6 +84,95 @@
      },
      "lifelong_dependency": {
       "type": "boolean"
+     },
+     "profile": {
+      "type": "object",
+      "description": "Money Check context. gender, marital_status and education are never used in any score.",
+      "properties": {
+       "relation": {
+        "enum": [
+         "spouse",
+         "partner",
+         "child",
+         "parent",
+         "sibling",
+         "in_law",
+         "grandparent",
+         "grandchild",
+         "other"
+        ]
+       },
+       "occupation": {
+        "enum": [
+         "central_govt",
+         "state_govt",
+         "defence",
+         "psu_maharatna",
+         "psu_navratna",
+         "psu_miniratna",
+         "psu_other",
+         "top_global",
+         "mnc_large",
+         "indian_large",
+         "sme",
+         "startup",
+         "own_business",
+         "professional_practice",
+         "gig",
+         "farmer",
+         "retired",
+         "homemaker",
+         "student",
+         "unemployed"
+        ]
+       },
+       "employer": {
+        "type": "string"
+       },
+       "gender": {
+        "enum": [
+         "female",
+         "male",
+         "other",
+         "prefer_not_to_say"
+        ]
+       },
+       "marital_status": {
+        "enum": [
+         "single",
+         "married",
+         "divorced",
+         "widowed",
+         "separated"
+        ]
+       },
+       "education": {
+        "enum": [
+         "none",
+         "school",
+         "graduate",
+         "postgraduate",
+         "professional",
+         "doctorate"
+        ]
+       },
+       "school_tier": {
+        "enum": [
+         "government",
+         "private_budget",
+         "private_mid",
+         "private_premium",
+         "international"
+        ]
+       },
+       "lives": {
+        "enum": [
+         "with_household",
+         "hometown",
+         "elsewhere"
+        ]
+       }
+      }
      }
     },
     "required": [
@@ -193,13 +282,16 @@
      "kind": {
       "enum": [
        "arbitrage_fund",
+       "crypto",
        "current",
        "debt_fund",
+       "employer_stock",
        "epf",
        "equity_fund",
        "fd",
        "gold_etf",
        "hybrid_fund",
+       "land",
        "liquid_fund",
        "nps",
        "other_locked",
@@ -239,6 +331,29 @@
        "document_extracted",
        "user_entered"
       ]
+     },
+     "coin": {
+      "enum": [
+       "BTC",
+       "ETH",
+       "DOGE",
+       "other",
+       null
+      ],
+      "description": "crypto only"
+     },
+     "co_owned": {
+      "type": "boolean"
+     },
+     "units": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "description": "crypto: number of coins (display only)"
+     },
+     "unit_price": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "description": "crypto: price per coin in INR as entered (display only)"
      }
     },
     "required": [
@@ -551,6 +666,112 @@
      "cost_today",
      "due_in_months"
     ]
+   }
+  },
+  "profile": {
+   "type": "object",
+   "description": "Optional Money Check profile; the survival test ignores it.",
+   "properties": {
+    "city_tier": {
+     "enum": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    "locality": {
+     "type": "string"
+    },
+    "premium_locality": {
+     "type": "boolean"
+    },
+    "home": {
+     "enum": [
+      "owned",
+      "owned_with_loan",
+      "rented",
+      "family_home",
+      "employer_provided"
+     ]
+    },
+    "primary_member_id": {
+     "type": "string"
+    },
+    "credit_card_revolving": {
+     "type": "boolean"
+    },
+    "lifestyle": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "dining_out",
+       "travel",
+       "shopping",
+       "gadgets",
+       "social_events",
+       "domestic_help",
+       "vehicles",
+       "clubs",
+       "subscriptions",
+       "other"
+      ]
+     },
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+     }
+    },
+    "business": {
+     "type": "object",
+     "properties": {
+      "member_id": {
+       "type": "string"
+      },
+      "sector": {
+       "type": "string"
+      },
+      "product": {
+       "type": "string"
+      },
+      "annual_turnover": {
+       "type": "string",
+       "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+      },
+      "volume_mt_per_year": {
+       "type": "string",
+       "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+      },
+      "net_margin": {
+       "type": "string"
+      },
+      "personal_guarantee": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "member_id",
+      "annual_turnover"
+     ]
+    },
+    "risk_answers": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "fall_reaction",
+       "experience",
+       "goal",
+       "horizon",
+       "trade_off",
+       "speculation"
+      ]
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+     }
+    }
    }
   }
  },

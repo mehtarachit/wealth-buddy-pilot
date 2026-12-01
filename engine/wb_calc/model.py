@@ -32,7 +32,8 @@ DEFAULT_PROTECTED = {"healthcare_premium", "healthcare_care", "education", "hous
 INCOME_KINDS = {"salary", "business", "gig", "pension", "rental", "investment_income", "other"}
 ASSET_KINDS = {"savings", "current", "fd", "liquid_fund", "debt_fund", "arbitrage_fund",
                "gold_etf", "equity_fund", "stocks", "hybrid_fund", "epf", "ppf", "nps",
-               "real_estate", "ulip", "other_locked"}
+               "real_estate", "ulip", "other_locked", "crypto", "employer_stock", "land"}
+COINS = {None, "BTC", "ETH", "DOGE", "other"}
 EARMARKS = {None, "retirement", "education", "emergency"}
 LIABILITY_KINDS = {"home_loan", "education_loan", "personal_loan", "vehicle_loan",
                    "credit_card", "business_loan", "gold_loan", "other"}
@@ -40,6 +41,19 @@ POLICY_KINDS = {"health", "super_top_up", "term_life", "group_term_life",
                 "personal_accident", "critical_illness"}
 ROLES = {"owner", "co_manager", "member", "viewer", "dependant_minor", "care_recipient",
          "trusted_helper", "advisor", "emergency_nominee"}
+# Money Check profile (optional; never used by the survival test)
+OCCUPATIONS = {"central_govt", "state_govt", "defence", "psu_maharatna", "psu_navratna", "psu_miniratna",
+               "psu_other", "top_global", "mnc_large", "indian_large", "sme", "startup", "own_business",
+               "professional_practice", "gig", "farmer", "retired", "homemaker", "student", "unemployed"}
+GENDERS = {None, "female", "male", "other", "prefer_not_to_say"}
+MARITAL = {None, "single", "married", "divorced", "widowed", "separated"}
+EDUCATION = {None, "none", "school", "graduate", "postgraduate", "professional", "doctorate"}
+SCHOOL_TIERS = {None, "government", "private_budget", "private_mid", "private_premium", "international"}
+LIVES = {None, "with_household", "hometown", "elsewhere"}
+HOME_KINDS = {None, "owned", "owned_with_loan", "rented", "family_home", "employer_provided"}
+LIFESTYLE_KEYS = {"dining_out", "travel", "shopping", "gadgets", "social_events", "domestic_help",
+                  "vehicles", "clubs", "subscriptions", "other"}
+RISK_QUESTIONS = ("fall_reaction", "experience", "goal", "horizon", "trade_off", "speculation")
 PROVENANCE = {"user_entered", "document_extracted", "demo_synthetic", "aa_fetched",
               "ai_inferred"}
 
@@ -93,6 +107,8 @@ class Asset:
     earmark: str | None = None
     theme: str | None = None           # e.g. "tech" for thematic exposure
     provenance: str = "demo_synthetic"
+    coin: str | None = None            # crypto only: BTC, ETH, DOGE or other
+    co_owned: bool = False             # e.g. ancestral land shared with siblings
 
 
 @dataclass
@@ -334,11 +350,15 @@ def parse_household(data: dict[str, Any]) -> tuple[Household, list[dict]]:
         p = f"assets[{i}]"
         v.enum(a.get("kind"), ASSET_KINDS, f"{p}.kind")
         v.enum(a.get("earmark"), EARMARKS, f"{p}.earmark")
+        v.enum(a.get("coin"), COINS, f"{p}.coin")
+        if a.get("kind") == "crypto" and not a.get("coin"):
+            v.err(f"{p}.coin", "required", "crypto holdings need a coin: BTC, ETH, DOGE or other")
         ref(a.get("owner_id"), f"{p}.owner_id")
         assets.append(Asset(id=a["id"], owner_id=a.get("owner_id"), kind=a.get("kind"),
                             label=a.get("label", a.get("kind", "")), value=v.money(a, "value", p),
                             bank=a.get("bank"), earmark=a.get("earmark"), theme=a.get("theme"),
-                            provenance=v.provenance(a, p)))
+                            provenance=v.provenance(a, p), coin=a.get("coin"),
+                            co_owned=bool(a.get("co_owned", False))))
     asset_ids = {a.id for a in assets}
 
     liabilities = []
@@ -460,8 +480,10 @@ def parse_household(data: dict[str, Any]) -> tuple[Household, list[dict]]:
 
     disc = v.money(data, "discretionary_monthly", "$", required=False)
 
+    _validate_profile(v, data, member_ids)
     if v.errors:
         raise ValidationError(v.errors)
+
     hh = Household(id=data["id"], tenant_id=data.get("tenant_id", "tenant-" + data["id"]),
                    label=data.get("label", data["id"]), city=data.get("city", ""), as_of=as_of,
                    currency="INR", demo=bool(data.get("demo", False)), shape=data.get("shape", ""),
@@ -482,3 +504,47 @@ def completeness(hh: Household) -> tuple[Decimal, list[str]]:
         return ONE, missing
     shared = len(adults) - len(missing)
     return (Decimal(shared) / Decimal(len(adults))).quantize(Decimal("0.01")), missing
+
+
+def _validate_profile(v: _V, data: dict, member_ids: set) -> None:
+    """Optional Money Check profile. Gender, marital status and education are recorded
+    for context only: no score uses them."""
+    for i, m in enumerate(data.get("members", [])):
+        mp = m.get("profile") or {}
+        p = f"members[{i}].profile"
+        if "occupation" in mp:
+            v.enum(mp["occupation"], OCCUPATIONS, f"{p}.occupation")
+        v.enum(mp.get("gender"), GENDERS, f"{p}.gender")
+        v.enum(mp.get("marital_status"), MARITAL, f"{p}.marital_status")
+        v.enum(mp.get("education"), EDUCATION, f"{p}.education")
+        v.enum(mp.get("school_tier"), SCHOOL_TIERS, f"{p}.school_tier")
+        v.enum(mp.get("lives"), LIVES, f"{p}.lives")
+    pr = data.get("profile")
+    if pr is None:
+        return
+    p = "profile"
+    if "city_tier" in pr and pr["city_tier"] not in (1, 2, 3, 4):
+        v.err(f"{p}.city_tier", "invalid_enum", "1, 2, 3 or 4")
+    v.enum(pr.get("home"), HOME_KINDS, f"{p}.home")
+    if pr.get("primary_member_id") is not None and pr["primary_member_id"] not in member_ids:
+        v.err(f"{p}.primary_member_id", "unknown_member")
+    for k in (pr.get("lifestyle") or {}):
+        v.enum(k, LIFESTYLE_KEYS, f"{p}.lifestyle")
+        v.money(pr["lifestyle"], k, f"{p}.lifestyle")
+    b = pr.get("business")
+    if b:
+        if b.get("member_id") not in member_ids:
+            v.err(f"{p}.business.member_id", "unknown_member")
+        for k in ("annual_turnover",):
+            v.money(b, k, f"{p}.business")
+        for k in ("volume_mt_per_year",):
+            if k in b:
+                v.money(b, k, f"{p}.business")
+        if "net_margin" in b:
+            v.frac(b, "net_margin", f"{p}.business")
+    ra = pr.get("risk_answers") or {}
+    for k, val in ra.items():
+        if k not in RISK_QUESTIONS:
+            v.err(f"{p}.risk_answers.{k}", "invalid_enum", f"one of {list(RISK_QUESTIONS)}")
+        elif not isinstance(val, int) or isinstance(val, bool) or not 1 <= val <= 5:
+            v.err(f"{p}.risk_answers.{k}", "invalid_answer", "a whole number from 1 to 5")

@@ -16,7 +16,7 @@ test = ["pytest>=8", "hypothesis>=6"]
 include = ["wb_calc*"]
 
 [tool.setuptools.package-data]
-wb_calc = ["data/*.json", "data/households/*.json", "schema/*.json"]
+wb_calc = ["data/*.json", "data/households/*.json", "data/personas/*.json", "schema/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

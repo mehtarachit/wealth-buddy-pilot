@@ -45,6 +45,7 @@ def test_cross_tenant_is_404_everywhere(client):
     body = {"scenarios": [{"template": "unemployment", "case": "base"}]}
     assert client.post(f"/v1/households/{RAO}/survival-tests", json=body, headers=h(KEY_SEN, "x1")).status_code == 404
     assert client.get(f"/v1/households/{RAO}/survival-matrix", headers=h(KEY_SEN)).status_code == 404
+    assert client.get(f"/v1/households/{RAO}/money-check", headers=h(KEY_SEN)).status_code == 404
     run = client.post(f"/v1/households/{RAO}/survival-tests", json=body, headers=h(KEY_RAO, "k1")).json()
     assert client.get(f"/v1/calc-runs/{run['calc_run_id']}", headers=h(KEY_SEN)).status_code == 404
     assert client.post(f"/v1/calc-runs/{run['calc_run_id']}/replay", headers=h(KEY_SEN)).status_code == 404
@@ -99,3 +100,11 @@ def test_bad_scenario_and_bounds(client):
     r = client.post(f"/v1/households/{RAO}/survival-tests",
                     json={"scenarios": [{"template": "recession"}], "horizon_months": 99}, headers=h(KEY_RAO, "b2"))
     assert r.status_code == 422
+
+
+def test_money_check_for_persona(client):
+    pid = "p1-kapoor-south-mumbai"
+    r = client.get(f"/v1/households/{pid}/money-check", headers=h(demo_key(f"tenant-{pid}")))
+    assert r.status_code == 200
+    body = r.json()
+    assert body["risk"]["profile"] and body["crypto"]["holdings"] and "Not investment" in body["disclaimer"]

@@ -1,8 +1,10 @@
 """M1-12 cross-check: the Python engine and the independent Rust verifier must
 agree on every verdict exactly and on every monthly balance to +/- Rs 1.
 
-Runs all 12 demo households x 17 scenarios x 3 cases, plus N random households
-with a random scenario and case each.
+Runs all 12 demo households and the Money Check personas x 17 scenarios x 3 cases,
+plus N random households with a random scenario and case each. Then checks the
+Money Check portfolio risk maths (weights, HHI, diversification score, volatility,
+bad-year loss) for every one of those households against the Rust version.
 
 Usage: python scripts/crosscheck.py [--random 1000] [--bin verify-rs/target/release/wb-verify]
 """
@@ -23,17 +25,25 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from wb_calc.compiler import compile_plan, packs  # noqa: E402
 from wb_calc.model import parse_household  # noqa: E402
+from wb_calc.money_check import FINANCIAL_EXCLUDED, asset_class, portfolio_risk  # noqa: E402
+from wb_calc.survival import A  # noqa: E402
 from wb_calc.simulator import core_view, simulate  # noqa: E402
 from wb_calc.synthetic import random_household  # noqa: E402
 
 TOL = Decimal("1")
 
 
+def seeded():
+    for folder in ("households", "personas"):
+        idx = json.loads(resources.files("wb_calc").joinpath("data", folder, "index.json").read_text())
+        for h in idx:
+            yield h["id"], json.loads(resources.files("wb_calc").joinpath("data", folder, f"{h['id']}.json").read_text())
+
+
 def cases(n_random: int):
-    idx = json.loads(resources.files("wb_calc").joinpath("data", "households", "index.json").read_text())
     p = packs()
-    for h in idx:
-        data = json.loads(resources.files("wb_calc").joinpath("data", "households", f"{h['id']}.json").read_text())
+    for hid, data in seeded():
+        h = {"id": hid}
         for tmpl in p["order"]:
             for case in p["cases"]:
                 yield f"{h['id']}/{tmpl}/{case}", data, [{"template": tmpl, "case": case, "start": 1}], 24
@@ -105,7 +115,40 @@ def main():
             if failures <= 10:
                 print(f"MISMATCH {name}: " + "; ".join(errs[:3]))
     print(f"cross-checked {len(names)} runs ({args.random} random households): {failures} mismatches; verdicts {verdicts}")
-    sys.exit(1 if failures else 0)
+    pf = portfolio_check(args.bin, args.random)
+    sys.exit(1 if failures or pf else 0)
+
+
+def portfolio_check(binary: str, n_random: int) -> int:
+    params = A("money_check")["factor_model"]
+    households = [d for _, d in seeded()] + [random_household(i) for i in range(n_random)]
+    inputs, expected = [], []
+    for data in households:
+        hh, _ = parse_household(data)
+        ids = {m.id for m in hh.internal_members}
+        allv: dict[str, Decimal] = {}
+        for a in hh.assets:
+            if a.owner_id in ids:
+                allv[asset_class(a)] = allv.get(asset_class(a), Decimal(0)) + a.value
+        for vals in (allv, {c: v for c, v in allv.items() if c not in FINANCIAL_EXCLUDED}):
+            v = {c: str(x) for c, x in vals.items()}
+            inputs.append(json.dumps({"values": v, "params": params}))
+            expected.append(portfolio_risk(v, params))
+    proc = subprocess.run([binary, "portfolio"], input="\n".join(inputs) + "\n", capture_output=True,
+                          text=True, check=True)
+    got = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+    assert len(got) == len(expected)
+    tol = {"total": "0.01", "hhi": "0.0001", "diversification_score": "0.1", "volatility": "0.0001",
+           "bad_year_loss": "1"}
+    bad = 0
+    for i, (py, rs) in enumerate(zip(expected, got)):
+        errs = [f"{k} {py[k]} != {rs[k]}" for k, t in tol.items() if abs(Decimal(py[k]) - Decimal(rs[k])) > Decimal(t)]
+        if errs:
+            bad += 1
+            if bad <= 10:
+                print(f"PORTFOLIO MISMATCH #{i}: " + "; ".join(errs))
+    print(f"cross-checked {len(expected)} Money Check portfolio risk calculations: {bad} mismatches")
+    return bad
 
 
 if __name__ == "__main__":

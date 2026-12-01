@@ -47,8 +47,8 @@ powershell -ExecutionPolicy Bypass -File scripts\dry_run.ps1
 The dry run goes through six steps:
 1. It checks your Python, Git and Rust.
 2. It creates a private `.venv`, installs the engine and the API, and builds the web app.
-3. It runs the engine tests. Expect `89 passed`.
-4. It runs the API tests. Expect `9 passed`.
+3. It runs the engine tests. Expect `125 passed`.
+4. It runs the API tests. Expect `10 passed`.
 5. With Rust installed, it runs the Rust tests and the Python-vs-Rust cross-check. Expect `0 mismatches`.
 6. It runs one survival test in the terminal, then starts the app.
 
@@ -87,8 +87,9 @@ port 8000 when VS Code offers it.
 3. Change **Family** to *Shaikh household* (gig workers with small savings). Most crises now fail. Look for the first essential to break and the "extra cash needed" figure.
 4. Under **Add a second shock**, add *Medical emergency* starting in month 4 on top of a job loss.
 5. Click any cell in the **Every crisis, every severity** table to open that run.
-6. **Household** tab: change an amount, such as raising savings or adding health cover. Your edit saves as "my copy" in this browser, and the survival test updates. You can export it as JSON or import your own.
-7. **Planning tools** tab: EMI, goal SIP, emergency fund, retirement corpus and life cover.
+6. **Money Check** tab: start from a persona such as *Kapoor family, Nariman Point* or *Priya, startup engineer*, or choose *Blank: just me* and fill in your own details. Add crypto as units × price, a business with turnover and tonnes sold, parents in the hometown, kids' school type, and answer the six risk questions. The results explain why money doesn't stay, liquidity, diversification, your risk profile and every family member's life stage. **Run the survival test on it** sends the same family to the crisis test.
+7. **Household** tab: change an amount, such as raising savings or adding health cover. Your edit saves as "my copy" in this browser, and the survival test updates. You can export it as JSON or import your own.
+8. **Planning tools** tab: EMI, goal SIP, emergency fund, retirement corpus and life cover.
 
 ## 7. Command line and API (optional)
 
@@ -98,6 +99,7 @@ cd engine
 python -m wb_calc.cli households
 python -m wb_calc.cli matrix kulkarni-pune
 python -m wb_calc.cli run joshi-jaipur sandwich_squeeze extreme
+python -m wb_calc.cli money-check p3-agarwal-steel-raipur
 ```
 
 These calls go to the API with a demo key:

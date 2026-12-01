@@ -10,6 +10,10 @@ The pilot answers the blueprint's Milestone 1 question:
 > *Can a whole family get through a prolonged financial crisis without sacrificing essential
 > healthcare, education, housing and long-term financial security?*
 
+On top of that it now has a **Money Check**: why a family's money doesn't stay, whether it has enough cash to
+reach, whether its savings are spread well (including Bitcoin, Ethereum and Dogecoin), how much risk it can carry
+and what matters for each member from age 0 to 100+. See [docs/MONEY_CHECK.md](docs/MONEY_CHECK.md).
+
 It is built foundations-first, as the blueprint asks. There is one schema, one household dependency
 model and one deterministic engine with tests. A Rust implementation checks that engine
 independently, and an API with security defaults sits on top. The web app comes last and uses the
@@ -18,10 +22,11 @@ same engine.
 | Part | Where | What it is |
 |---|---|---|
 | **wb_calc** (Python) | `engine/` | The single engine. It contains the data model and dependency graph, a scenario compiler, the monthly simulator, `family_survival`, the finance functions (EMI, TVM, SIP, XIRR, retirement, HLV) and a CLI |
-| **wb-verify** (Rust) | `verify-rs/` | An independent simulator and the core finance maths. CI fails if it disagrees with wb_calc by more than ₹1 on any month or on any verdict (M1-12). It verifies only and never serves results |
+| **Money Check** (Python) | `engine/wb_calc/money_check.py` | Liquidity, diversification over 13 asset classes (crypto by coin, employer stock, hometown land), risk capacity and tolerance, savings pressures, protection gaps and life stages. Same schema and engine |
+| **wb-verify** (Rust) | `verify-rs/` | An independent simulator, the core finance maths and the Money Check portfolio risk maths. CI fails if it disagrees with wb_calc by more than ₹1 on any month or on any verdict (M1-12). It verifies only and never serves results |
 | **API** (FastAPI) | `api/` | Tenant isolation, SHA-256-hashed API keys, required idempotency keys, a hash-chained audit log, byte-identical replay and security headers |
-| **Web app** | `web/` | Survival test with a timeline, an essentials strip and a 17 × 3 matrix; household editor with JSON import and export; planning tools. It runs wb_calc in the browser through Pyodide |
-| **Demo data** | `engine/wb_calc/data/households/` | 12 synthetic families covering the M1-03 shapes |
+| **Web app** | `web/` | Survival test with a timeline, an essentials strip and a 17 × 3 matrix; Money Check form and results; household editor with JSON import and export; planning tools. It runs wb_calc in the browser through Pyodide |
+| **Demo data** | `engine/wb_calc/data/households/`, `data/personas/` | 12 synthetic families covering the M1-03 shapes, plus 5 Money Check personas (South Mumbai top-firm couple, Maharatna PSU family, steel trading business, startup engineer with crypto, retirees with a 96-year-old) |
 | **Scenarios** | `engine/wb_calc/data/scenarios.json` | 17 scenarios × Base, Severe and Extreme: 9 shocks, 4 life events and 4 compounds besides the pandemic. They are data, not code |
 | **Assumptions** | `engine/wb_calc/data/assumptions.json` | Every default (haircuts, tiers, EPF rule, EF multiplier, funding order), each labelled and sourced |
 
@@ -50,6 +55,8 @@ python -m wb_calc.cli households
 python -m wb_calc.cli run re02-rao-bengaluru ai_correction severe
 python -m wb_calc.cli matrix shaikh-mumbai
 python -m wb_calc.cli run ../my-household.json unemployment extreme --json
+python -m wb_calc.cli personas
+python -m wb_calc.cli money-check p1-kapoor-south-mumbai
 ```
 
 ### VS Code and Codespaces
@@ -74,7 +81,7 @@ curl -s -X POST localhost:8000/v1/households/re02-rao-bengaluru/survival-tests \
 ```
 
 Endpoints: `/health`, `/v1/scenarios`, `/v1/households` (GET, POST), `/v1/households/{id}` (GET, PUT),
-`/snapshot`, `/survival-tests`, `/survival-matrix`, `/v1/calc-runs/{id}`, `/v1/calc-runs/{id}/replay`,
+`/snapshot`, `/money-check`, `/survival-tests`, `/survival-matrix`, `/v1/calc-runs/{id}`, `/v1/calc-runs/{id}/replay`,
 `/v1/audit` and `/v1/audit/verify`. Another tenant's resources return 404.
 
 ## What the survival test returns
@@ -94,10 +101,10 @@ The formulas and the plan and simulator contract are in [docs/ENGINE.md](docs/EN
 
 | Suite | Count | What it covers |
 |---|---|---|
-| `engine/tests` | 89 | Blueprint golden vectors T1–T10 and T16–T20 (to the paisa), RE-02 snapshot and runway vectors, hand-computed survival cases, schema validation, property tests (more cash never worsens, higher severity or longer horizon never improves, more cover never worsens, priority order, margin restores survival), output contract, replay, no-network or LLM imports |
-| `api/tests` | 9 | Authentication, cross-tenant 404s on every endpoint, idempotency and conflicts, byte-identical replay, audit tamper detection, tenant binding on create, rejection of `ai_inferred` inputs |
-| `verify-rs/tests` | 5 | Golden vectors, XIRR, the T3 crash-haircut order and the G2 lapse |
-| `scripts/crosscheck.py` | 1,612 runs | 12 families × 17 scenarios × 3 severities, plus 1,000 random households: **0 mismatches** |
+| `engine/tests` | 125 | Blueprint golden vectors T1–T10 and T16–T20 (to the paisa), RE-02 snapshot and runway vectors, hand-computed survival cases, schema validation, property tests (more cash never worsens, higher severity or longer horizon never improves, more cover never worsens, priority order, margin restores survival), output contract, replay, no-network or LLM imports. Money Check: risk-maths hand vectors, every persona, fairness (gender, marital status and education change nothing), lower-of-capacity-and-tolerance, more cash never lowers liquidity, crypto raises volatility, crypto haircut in market shocks, validation |
+| `api/tests` | 10 | Authentication, cross-tenant 404s on every endpoint, idempotency and conflicts, byte-identical replay, audit tamper detection, tenant binding on create, rejection of `ai_inferred` inputs, Money Check endpoint |
+| `verify-rs/tests` | 6 | Golden vectors, XIRR, the T3 crash-haircut order, the G2 lapse and a portfolio-risk hand vector |
+| `scripts/crosscheck.py` | 1,867 runs + 2,034 risk checks | 12 families and 5 personas × 17 scenarios × 3 severities, plus 1,000 random households (now with crypto, employer stock and land); then the Money Check risk maths on all of them: **0 mismatches** |
 
 ## Milestone 1: where the pilot stands
 

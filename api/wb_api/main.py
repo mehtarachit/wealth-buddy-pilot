@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from wb_calc import ENGINE_VERSION
 from wb_calc.compiler import ScenarioError
 from wb_calc.model import ValidationError, parse_household
+from wb_calc.money_check import money_check
 from wb_calc.survival import family_survival, list_scenarios, run_json, snapshot, survival_matrix, versions
 
 from .security import SECURITY_HEADERS, AuditLog, KeyRing, Principal, demo_key, get_principal_factory
@@ -25,9 +26,13 @@ DISCLAIMER = "Demo pilot. Synthetic data only. Stress tests, not predictions. No
 
 
 def load_demo_households() -> list[dict]:
-    base = resources.files("wb_calc").joinpath("data", "households")
-    idx = json.loads(base.joinpath("index.json").read_text())
-    return [json.loads(base.joinpath(f"{h['id']}.json").read_text()) for h in idx]
+    """The 12 survival-test households plus the Money Check personas (same schema)."""
+    out = []
+    for folder in ("households", "personas"):
+        base = resources.files("wb_calc").joinpath("data", folder)
+        idx = json.loads(base.joinpath("index.json").read_text())
+        out += [json.loads(base.joinpath(f"{h['id']}.json").read_text()) for h in idx]
+    return out
 
 
 class Store:
@@ -165,6 +170,13 @@ def create_app() -> FastAPI:
     def get_snapshot(hid: str, p: Principal = principal):
         hh, warnings = parse_household(store.get_household(p.tenant_id, hid))
         return {"snapshot": snapshot(hh), "warnings": warnings, **versions()}
+
+    @app.get("/v1/households/{hid}/money-check")
+    def get_money_check(hid: str, p: Principal = principal):
+        """Liquidity, diversification, risk profile, savings pressures. Education only."""
+        result = money_check(store.get_household(p.tenant_id, hid))
+        audit.append(p.tenant_id, p.key_id, "money_check.run", hid)
+        return result
 
     @app.post("/v1/households/{hid}/survival-tests")
     def survival_test(hid: str, body: SurvivalIn, p: Principal = principal,
