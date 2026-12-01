@@ -125,6 +125,24 @@ textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1
 .about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;padding-block:8px 28px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-block:18px calc(18px + env(safe-area-inset-bottom,0px))}
 .mc-actions{padding:0}
+.top nav a.fb-link{color:var(--slab-ink);background:var(--slab)}
+.top nav a.fb-link[aria-current=page]{background:var(--ink);color:var(--bg)}
+.fb-nudge{margin:10px 0 0;font-size:14px;font-weight:600}
+.fb{max-width:860px}
+.fb fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 12px;background:var(--bg)}
+.fb legend{font-weight:700;font-size:14px;padding:0 4px}
+.fb-tried{display:flex;flex-wrap:wrap;gap:0 18px}
+.fb-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.rate{display:flex;gap:6px}
+.rate label{flex:1}
+.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate span{display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--line);border-radius:6px;font-weight:700;cursor:pointer}
+.rate input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rate input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.fb-q{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px;margin:0 0 12px}
+.fb-q textarea{font:15px/1.5 Manrope,system-ui,sans-serif}
+.fb-pre{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.fb input[name=name],.fb select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--bg);font-size:15px;min-height:40px}
 #mc-figs .fig-box b{white-space:normal;font-size:clamp(20px,2vw,26px);line-height:1.1}
 .press>.pill{align-self:start}
 .mc-t input[data-p$=".name"],.mc-t input[data-p$=".label"]{min-width:10em}

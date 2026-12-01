@@ -366,7 +366,7 @@ const DEC = [["D-01", "Education-only: no product recommendations"], ["D-02", "N
   ["D-16", "This repo's wb_calc is the single engine; Rust only verifies"], ["D-17", "Case labels Base / Severe / Extreme (v1.1) until decided"]];
 function renderAbout() {
   $("about").innerHTML = `<div class="panel"><h2>Milestone 1 status</h2><div class="scroll"><table><thead><tr><th>Criterion</th><th>Pilot status</th></tr></thead><tbody>${M1.map(([id, c, s]) => `<tr><td><b>${id}</b> ${esc(c)}</td><td>${esc(s)}</td></tr>`).join("")}</tbody></table></div></div>
-  <div class="panel"><h2>Provisional choices (not approved decisions)</h2><p class="note">Where the pilot needed an open decision, it used the blueprint's recommended default. Rachit has not approved any of these.</p><ul class="plain">${DEC.map(([id, t]) => `<li><b>${id}</b> ${esc(t)}</li>`).join("")}</ul>
+  <div class="panel"><h2>Provisional choices (not approved decisions)</h2><p class="note">Where the pilot needed an open decision, it used the blueprint's recommended default. None of these has been approved yet.</p><ul class="plain">${DEC.map(([id, t]) => `<li><b>${id}</b> ${esc(t)}</li>`).join("")}</ul>
   <h2 style="margin-top:16px">How it fits together</h2><ul class="plain"><li><b>wb_calc</b> (Python, Decimal only): one schema, the household dependency model, a scenario compiler and the monthly simulator.</li><li><b>Money Check</b> (Python, same schema): liquidity, diversification including crypto, risk capacity and tolerance, savings pressures and life stages.</li><li><b>wb-verify</b> (Rust): an independent simulator and portfolio-risk check that CI compares against wb_calc to ±₹1.</li><li><b>API</b> (FastAPI): tenant isolation, hashed API keys, idempotency and a hash-chained audit log.</li><li><b>This app</b>: runs wb_calc in your browser with Pyodide, so household data stays on your device.</li></ul></div>`;
 }
 
@@ -699,19 +699,52 @@ function wireMoney() {
   $("mc-survival").addEventListener("click", () => { const id = saveMine(); S.hhId = id; S.matrixKey = ""; fillHHSelect(); location.hash = "test"; refresh(true); });
 }
 
+/* ---------------- feedback (nothing leaves the browser until the person sends it) ---------------- */
+function fbText() {
+  const f = $("fb-form"), v = (n) => (f.elements[n] ? f.elements[n].value.trim() : "");
+  const tried = [...f.querySelectorAll("input[name=tried]:checked")].map((x) => x.value);
+  const rate = (n) => { const x = f.querySelector(`input[name=${n}]:checked`); return x ? x.value + "/5" : "not rated"; };
+  const env = ($("versions").textContent.match(/Environment: \w+/) || [""])[0];
+  return [`Wealth Buddy prototype feedback`, `From: ${v("name") || "(name not given)"}, ${v("role")}`,
+    `Tried: ${tried.join(", ") || "not said"}`, `Easy to use: ${rate("ease")} | Useful: ${rate("useful")} | Trust in numbers: ${rate("trust")}`, "",
+    `What went well:\n${v("well") || "-"}`, "", `What didn't go well:\n${v("not_well") || "-"}`, "", `Improve first:\n${v("improve") || "-"}`, "",
+    `Pay or invest?\n${v("invest") || "-"}`, "", `(${env}; ${location.href.split("#")[0]})`].join("\n");
+}
+function fbUpdate() {
+  const t = fbText();
+  $("fb-preview").textContent = t;
+  $("fb-wa").href = "https://wa.me/?text=" + encodeURIComponent(t);
+  $("fb-mail").href = "mailto:?subject=" + encodeURIComponent("Wealth Buddy prototype feedback") + "&body=" + encodeURIComponent(t);
+  const f = $("fb-form"), d = {};
+  for (const el of f.elements) if (el.name) { if (el.type === "checkbox") { (d[el.name] = d[el.name] || []); if (el.checked) d[el.name].push(el.value); } else if (el.type === "radio") { if (el.checked) d[el.name] = el.value; } else d[el.name] = el.value; }
+  store.set("wb.fb", d);
+}
+function wireFeedback() {
+  const f = $("fb-form");
+  f.querySelectorAll(".rate").forEach((r) => { r.innerHTML = [1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="${r.dataset.name}" value="${n}"><span>${n}</span></label>`).join(""); });
+  const d = store.get("wb.fb", {});
+  for (const el of f.elements) if (el.name && d[el.name] != null) { if (el.type === "checkbox") el.checked = d[el.name].includes(el.value); else if (el.type === "radio") el.checked = d[el.name] === el.value; else el.value = d[el.name]; }
+  f.addEventListener("input", fbUpdate); f.addEventListener("change", fbUpdate);
+  $("fb-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(fbText()); $("fb-status").textContent = "Copied. Paste it into the chat."; } catch { $("fb-status").textContent = "Copy is blocked here: select the preview text and copy it."; f.querySelector("details").open = true; } });
+  $("fb-dl").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([fbText()], {type: "text/plain"})); a.download = "wealth-buddy-feedback.txt"; document.body.append(a); a.click(); a.remove(); $("fb-status").textContent = "Downloaded"; });
+  fbUpdate();
+}
+
 /* ---------------- views and events ---------------- */
 function show(view) {
-  S.view = ["test", "money", "household", "tools", "about"].includes(view) ? view : "test";
+  S.view = ["test", "money", "household", "tools", "about", "feedback"].includes(view) ? view : "test";
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "view-" + S.view; });
   document.querySelectorAll(".top nav a").forEach((a) => { if (a.dataset.view === S.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (S.view === "household") renderHousehold();
   if (S.view === "tools") renderTools();
   if (S.view === "money") renderMoney();
+  if (S.view === "feedback") fbUpdate();
   if (S.view === "about") renderAbout();
   if (S.view === "test") render();
 }
 function wire() {
   wireMoney();
+  wireFeedback();
   $("hh-select").addEventListener("change", (e) => { S.hhId = e.target.value; S.matrixKey = ""; refresh(); if (S.view === "household") renderHousehold(); });
   $("scen-select").addEventListener("change", (e) => { S.scen = e.target.value; refresh(); });
   $("case-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.kase = b.dataset.case; refresh(); } });
