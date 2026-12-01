@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import subprocess
 import sys
@@ -79,7 +80,8 @@ def compare(py: dict, rs: dict) -> list[str]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--random", type=int, default=1000)
-    ap.add_argument("--bin", default=str(ROOT / "verify-rs" / "target" / "release" / "wb-verify"))
+    exe = "wb-verify.exe" if os.name == "nt" else "wb-verify"
+    ap.add_argument("--bin", default=str(ROOT / "verify-rs" / "target" / "release" / exe))
     args = ap.parse_args()
 
     names, plans, expected = [], [], []

@@ -1,0 +1,115 @@
+# Run Wealth Buddy on your own computer
+
+This takes about 10 minutes the first time. Everything runs on your machine with synthetic demo
+data. Nothing is sent anywhere.
+
+## 1. Install the tools (once)
+
+| Tool | Needed for | Get it |
+|---|---|---|
+| **Python 3.11 or newer** | Engine, API, app | [python.org/downloads](https://www.python.org/downloads/). On Windows, tick **"Add python.exe to PATH"** in the installer |
+| **Git** | Downloading the code | [git-scm.com/downloads](https://git-scm.com/downloads) |
+| **VS Code** (recommended) | Editing, running and debugging | [code.visualstudio.com](https://code.visualstudio.com/) |
+| Rust (optional) | The independent Rust cross-check | [rustup.rs](https://rustup.rs). Everything else works without it |
+
+To check your tools, open a terminal (on Windows, use PowerShell) and run:
+
+```
+python --version      # Windows: py -3 --version     -> must show 3.11 or higher
+git --version
+```
+
+## 2. Get the code
+
+```
+git clone https://github.com/mehtarachit/wealth-buddy-pilot
+cd wealth-buddy-pilot
+```
+
+## 3. Dry run: one command that checks everything and starts the app
+
+**macOS / Linux / Git Bash:**
+```
+bash scripts/dry_run.sh
+```
+
+**Windows PowerShell:**
+```
+powershell -ExecutionPolicy Bypass -File scripts\dry_run.ps1
+```
+
+The dry run goes through six steps:
+1. It checks your Python, Git and Rust.
+2. It creates a private `.venv`, installs the engine and the API, and builds the web app.
+3. It runs the engine tests. Expect `89 passed`.
+4. It runs the API tests. Expect `9 passed`.
+5. With Rust installed, it runs the Rust tests and the Python-vs-Rust cross-check. Expect `0 mismatches`.
+6. It runs one survival test in the terminal, then starts the app.
+
+When you see `Uvicorn running on http://127.0.0.1:8000`, open these links:
+
+- **App:** http://127.0.0.1:8000 (it redirects to `/app/`)
+- **API docs (try every endpoint):** http://127.0.0.1:8000/docs
+
+Press `Ctrl+C` to stop. Next time, `bash scripts/run.sh` (or the VS Code task) starts the app straight away.
+
+## 4. Using VS Code
+
+1. Go to **File → Open Folder** and choose `wealth-buddy-pilot`. Accept **Install recommended extensions**.
+2. Go to **Terminal → Run Task → "Setup (venv, Rust build, web build)"**. You only need this once.
+3. Press `Ctrl+Shift+P`, choose **Python: Select Interpreter**, and pick the one in `.venv`.
+4. On the **Run and Debug** tab (`Ctrl+Shift+D`), choose **"API + app (uvicorn, debug)"** and press **F5**. Then open http://127.0.0.1:8000. You can set breakpoints anywhere in `engine/wb_calc/` or `api/wb_api/`.
+5. In the **Testing** tab (the flask icon), click ▶ to run all the engine and API tests.
+6. **Terminal → Run Task → "Test: everything"** runs every suite, including the Rust cross-check.
+
+Useful files to open first:
+- `engine/wb_calc/data/households/*.json`: the 12 demo families.
+- `engine/wb_calc/data/scenarios.json`: the crisis scenarios.
+- `engine/wb_calc/data/assumptions.json`: every default.
+- `docs/ENGINE.md`: how the engine works.
+
+## 5. Or run it in the browser with Codespaces (nothing to install)
+
+On the repo page, go to **Code → Codespaces → Create codespace on main**. Setup runs automatically,
+which takes about 3 minutes. Then run `bash scripts/run.sh` in the terminal and open the forwarded
+port 8000 when VS Code offers it.
+
+## 6. What to try in the app
+
+1. **Survival test** (the first screen): this is the Rao family under a severe hypothetical AI-sector correction. Read the verdict, the chart and the "What happens" panel.
+2. Switch **Severity** to *Extreme*. The verdict changes to "Survives with sacrifices (G1)", meaning the family gets through only by drawing on EPF.
+3. Change **Family** to *Shaikh household* (gig workers with small savings). Most crises now fail. Look for the first essential to break and the "extra cash needed" figure.
+4. Under **Add a second shock**, add *Medical emergency* starting in month 4 on top of a job loss.
+5. Click any cell in the **Every crisis, every severity** table to open that run.
+6. **Household** tab: change an amount, such as raising savings or adding health cover. Your edit saves as "my copy" in this browser, and the survival test updates. You can export it as JSON or import your own.
+7. **Planning tools** tab: EMI, goal SIP, emergency fund, retirement corpus and life cover.
+
+## 7. Command line and API (optional)
+
+```
+# activate the environment first:  macOS/Linux: . .venv/bin/activate    Windows: .\.venv\Scripts\Activate.ps1
+cd engine
+python -m wb_calc.cli households
+python -m wb_calc.cli matrix kulkarni-pune
+python -m wb_calc.cli run joshi-jaipur sandwich_squeeze extreme
+```
+
+These calls go to the API with a demo key:
+
+```
+curl -s http://127.0.0.1:8000/v1/households -H "X-API-Key: wbdemo_re02-rao-bengaluru"
+curl -s -X POST http://127.0.0.1:8000/v1/households/re02-rao-bengaluru/survival-tests -H "X-API-Key: wbdemo_re02-rao-bengaluru" -H "Idempotency-Key: try-1" -H "Content-Type: application/json" -d "{\"scenarios\":[{\"template\":\"unemployment\",\"case\":\"severe\"}]}"
+```
+
+The easiest way to try the API is http://127.0.0.1:8000/docs. Open an endpoint, click **Try it out**, and paste a key from `/v1/demo-keys` into the `x-api-key` field.
+
+## Troubleshooting
+
+| You see | Do this |
+|---|---|
+| `python` or `py` is not recognised (Windows) | Reinstall Python with "Add python.exe to PATH" ticked, then open a new PowerShell window |
+| `running scripts is disabled on this system` | Use the exact command above, which includes `-ExecutionPolicy Bypass` |
+| `Address already in use` / port 8000 busy | Run `PORT=8010 bash scripts/run.sh`, or on Windows change `--port 8000` in `dry_run.ps1` |
+| The app says "Engine could not start here" | Your network blocks `cdn.jsdelivr.net`. The app shows the precomputed result; everything else (CLI, API, tests) works offline |
+| `cargo: command not found` | Rust is optional. Install it from rustup.rs if you want the cross-check |
+| `ModuleNotFoundError: wb_calc` | Activate `.venv` first, or rerun setup |
