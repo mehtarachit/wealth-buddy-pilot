@@ -46,12 +46,16 @@ def precomputed() -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "dist"))
-    out = Path(ap.parse_args().out)
+    ap.add_argument("--env", default="local", choices=["local", "dev", "prod"])
+    args = ap.parse_args()
+    out = Path(args.out)
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "web", out, ignore=shutil.ignore_patterns("__pycache__"))
     (out / "wb_calc_bundle.json").write_text(json.dumps(bundle()), encoding="utf-8")
-    (out / "precomputed.json").write_text(json.dumps(precomputed()), encoding="utf-8")
+    pre = precomputed()
+    pre["environment"] = args.env
+    (out / "precomputed.json").write_text(json.dumps(pre), encoding="utf-8")
     (out / ".nojekyll").write_text("")
     print(f"built {out}")
 

@@ -33,6 +33,12 @@ cd wealth-buddy-pilot
 bash scripts/dry_run.sh
 ```
 
+**Windows Command Prompt (cmd):**
+```
+scripts\dry_run.cmd
+```
+Later, to start the app again without re-testing: `scripts\run.cmd`
+
 **Windows PowerShell:**
 ```
 powershell -ExecutionPolicy Bypass -File scripts\dry_run.ps1
@@ -103,12 +109,40 @@ curl -s -X POST http://127.0.0.1:8000/v1/households/re02-rao-bengaluru/survival-
 
 The easiest way to try the API is http://127.0.0.1:8000/docs. Open an endpoint, click **Try it out**, and paste a key from `/v1/demo-keys` into the `x-api-key` field.
 
+## 8. Local → Dev → Prod
+
+| Environment | Where | How it gets there | Footer shows |
+|---|---|---|---|
+| **Local** | http://127.0.0.1:8000 | `scripts\dry_run.cmd` / `bash scripts/dry_run.sh` | Environment: LOCAL |
+| **Dev** | https://mehtarachit.github.io/wealth-buddy-pilot/dev/ | push to the `develop` branch | Environment: DEV |
+| **Prod** | https://mehtarachit.github.io/wealth-buddy-pilot/ | merge `develop` into `main` | Environment: PROD |
+
+Every push runs the full tests first, and nothing deploys if a test fails. The release steps from cmd are:
+
+```
+git checkout develop
+git pull
+REM ...make a change, then run it locally:
+scripts\dry_run.cmd
+git add -A
+git commit -m "describe the change"
+git push                         &  REM -> deploys DEV in about 3 minutes (see the Actions tab)
+REM check https://mehtarachit.github.io/wealth-buddy-pilot/dev/ , then promote:
+git checkout main
+git merge develop
+git push                         &  REM -> deploys PROD
+```
+
+The first time only, the repo owner must turn on Pages: **Settings → Pages → Source: "Deploy from a
+branch" → `gh-pages` / `(root)` → Save**. The reason is explained in [RCA-pages-404.md](RCA-pages-404.md).
+
 ## Troubleshooting
 
 | You see | Do this |
 |---|---|
 | `python` or `py` is not recognised (Windows) | Reinstall Python with "Add python.exe to PATH" ticked, then open a new PowerShell window |
 | `running scripts is disabled on this system` | Use the exact command above, which includes `-ExecutionPolicy Bypass` |
+| The site shows 404 | Pages is not switched on yet. See section 8 and [RCA-pages-404.md](RCA-pages-404.md) |
 | `Address already in use` / port 8000 busy | Run `PORT=8010 bash scripts/run.sh`, or on Windows change `--port 8000` in `dry_run.ps1` |
 | The app says "Engine could not start here" | Your network blocks `cdn.jsdelivr.net`. The app shows the precomputed result; everything else (CLI, API, tests) works offline |
 | `cargo: command not found` | Rust is optional. Install it from rustup.rs if you want the cross-check |

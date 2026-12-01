@@ -436,7 +436,8 @@ async function start() {
   S.scen = ui.scen || d.scenarios[0].template; S.kase = ui.kase || d.scenarios[0].case; S.horizon = ui.horizon || d.horizon;
   const isDefault = S.hhId === d.household_id && S.scen === d.scenarios[0].template && S.kase === d.scenarios[0].case && S.horizon === d.horizon;
   if (isDefault) { S.run = d.run; S.matrix = d.matrix; }
-  $("versions").textContent = `wb_calc ${S.pre.versions.engine_version} · ${S.pre.versions.assumption_set} · ${S.pre.versions.scenario_pack}`;
+  const envName = {local: "LOCAL", dev: "DEV", prod: "PROD"}[S.pre.environment] || "LOCAL";
+  $("versions").textContent = `Environment: ${envName} · wb_calc ${S.pre.versions.engine_version} · ${S.pre.versions.assumption_set} · ${S.pre.versions.scenario_pack}`;
   fillHHSelect(); fillScenarios();
   show(location.hash.slice(1) || "test");
   bootEngine();

@@ -1,0 +1,62 @@
+name: Deploy (dev and prod) to GitHub Pages
+
+# Environments
+#   develop branch -> DEV  at https://mehtarachit.github.io/wealth-buddy-pilot/dev/
+#   main branch    -> PROD at https://mehtarachit.github.io/wealth-buddy-pilot/
+# Both are published to the gh-pages branch (Settings -> Pages -> Deploy from a branch: gh-pages / root).
+# Nothing deploys unless every test passes first.
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pip install -e "engine[test]" -r api/requirements-dev.txt
+      - run: cd engine && python -m pytest -q
+      - run: cd api && python -m pytest -q
+      - run: cd verify-rs && cargo build --release -q
+      - run: python scripts/crosscheck.py --random 300
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e engine
+      - name: Pick environment
+        id: env
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            echo "name=prod" >> "$GITHUB_OUTPUT"; echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "name=dev" >> "$GITHUB_OUTPUT"; echo "dir=dev" >> "$GITHUB_OUTPUT"
+          fi
+      - run: python scripts/build_web.py --out dist --env ${{ steps.env.outputs.name }}
+      - name: Publish to gh-pages (${{ steps.env.outputs.name }})
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: dist
+          destination_dir: ${{ steps.env.outputs.dir }}
+          keep_files: true
+          commit_message: "deploy ${{ steps.env.outputs.name }} from ${{ github.sha }}"
