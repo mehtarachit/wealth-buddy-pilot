@@ -17,6 +17,7 @@
   <a class="brand" href="#test">Wealth Buddy <span>pilot</span></a>
   <nav>
     <a href="#test" data-view="test">Survival test</a>
+    <a href="#money" data-view="money">Money Check</a>
     <a href="#household" data-view="household">Household</a>
     <a href="#tools" data-view="tools">Planning tools</a>
     <a href="#about" data-view="about">About</a>
@@ -92,6 +93,31 @@
   </div>
 </section>
 
+<!-- ================= MONEY CHECK ================= -->
+<section id="view-money" class="view" hidden>
+  <div class="band-x controls">
+    <label class="ctl">Start from
+      <select id="mc-start"></select></label>
+    <div class="toolbar mc-actions">
+      <button id="mc-save" class="btn ghost">Save as my household</button>
+      <button id="mc-survival" class="btn ghost">Run the survival test on it</button>
+      <span id="mc-status" class="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="band-x finding">
+    <div class="finding-text">
+      <p class="who" id="mc-who">Money Check</p>
+      <h1 id="mc-headline">Can this family save, and is its money spread well?</h1>
+      <p class="sub" id="mc-sub">Fill in the form, or start from a persona. Results update as you type. Education only, not advice.</p>
+    </div>
+    <div class="figs" id="mc-figs"></div>
+  </div>
+  <div class="band-x mc-layout">
+    <form id="mc-form" class="mc-form" autocomplete="off" onsubmit="return false"></form>
+    <div id="mc-results" class="mc-results"></div>
+  </div>
+</section>
+
 <!-- ================= HOUSEHOLD ================= -->
 <section id="view-household" class="view" hidden>
   <div class="band-x finding">
@@ -144,6 +170,16 @@
   <span>Synthetic data only. Wealth Buddy does not give investment, tax or insurance advice in this pilot.</span>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/pyodide@0.27.2/pyodide.js"></script>
+<datalist id="employers">
+  <option value="Apple Inc."><option value="Google (Alphabet)"><option value="Meta"><option value="Amazon"><option value="Microsoft"><option value="Netflix">
+  <option value="McKinsey & Company"><option value="Boston Consulting Group"><option value="Bain & Company">
+  <option value="Deloitte"><option value="PwC"><option value="EY"><option value="KPMG">
+  <option value="Goldman Sachs"><option value="Morgan Stanley"><option value="JPMorgan"><option value="BlackRock"><option value="Blackstone"><option value="MSCI">
+  <option value="UBS (includes former Credit Suisse)"><option value="Jane Street"><option value="Jefferies">
+  <option value="NTPC"><option value="ONGC"><option value="Indian Oil"><option value="Coal India"><option value="SAIL"><option value="BHEL"><option value="GAIL">
+  <option value="BPCL"><option value="HPCL"><option value="Power Grid"><option value="Power Finance Corporation"><option value="REC"><option value="Oil India"><option value="HAL">
+  <option value="State Bank of India"><option value="LIC"><option value="Indian Railways"><option value="Indian Army"><option value="TCS"><option value="Infosys"><option value="Wipro"><option value="HCLTech"><option value="Reliance"><option value="Tata Group">
+</datalist>
 <script src="app.js"></script>
 </body>
 </html>
