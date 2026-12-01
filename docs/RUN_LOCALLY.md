@@ -10,7 +10,7 @@ data. Nothing is sent anywhere.
 | **Python 3.14** (recommended; 3.11+ works) | Engine, API, app | Windows cmd: `winget install --id Python.Python.3.14 -e`, or [python.org/downloads](https://www.python.org/downloads/) and tick **"Add python.exe to PATH"** |
 | **Git** | Downloading the code | [git-scm.com/downloads](https://git-scm.com/downloads) |
 | **VS Code** (recommended) | Editing, running and debugging | [code.visualstudio.com](https://code.visualstudio.com/) |
-| Rust (optional) | The independent Rust cross-check | [rustup.rs](https://rustup.rs). Everything else works without it |
+| Rust (optional) | The independent Rust cross-check | In cmd, from the repo folder: `scripts\install_rust.cmd` (installs Rust with the GNU toolchain, so no Visual Studio Build Tools are needed). Everything else works without it |
 
 To check your tools, open a terminal (on Windows, use PowerShell) and run:
 
@@ -148,4 +148,6 @@ branch" → `gh-pages` / `(root)` → Save**. The reason is explained in [RCA-pa
 | `Address already in use` / port 8000 busy | Run `PORT=8010 bash scripts/run.sh`, or on Windows change `--port 8000` in `dry_run.ps1` |
 | The app says "Engine could not start here" | Your network blocks `cdn.jsdelivr.net`. The app shows the precomputed result; everything else (CLI, API, tests) works offline |
 | `cargo: command not found` | Rust is optional. Install it from rustup.rs if you want the cross-check |
+| `'Microsoft.VisualStudio...' is not recognized` | A long install command was pasted in pieces, so cmd ran each piece as a command. Use `scripts\install_rust.cmd` instead; it needs no Visual Studio |
+| `'cargo' is not recognized` right after installing | Open a new cmd window (PATH only updates in new windows) |
 | `ModuleNotFoundError: wb_calc` | Activate `.venv` first, or rerun setup |
